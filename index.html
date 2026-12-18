@@ -179,6 +179,9 @@ table.sc .ace{color:var(--gold2);font-weight:700}
 .gcard .t{font-size:9.5px;font-weight:700;color:#e9d9a6;letter-spacing:.04em;line-height:1.35}
 .gcard .sn{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font:600 7px Inter,sans-serif;color:#8d8160;border-top:1px solid #3d3215;padding-top:6px}
 .gcard .seal{width:30px;height:30px;border-radius:50%;border:1.5px solid #c9a33a;display:flex;align-items:center;justify-content:center;font:700 8px Cinzel,serif;color:#f3d77a}
+body:has(#intro:not(.hide)) #bar,body:has(#intro:not(.hide)) #hud,body:has(#mp:not(.hide)) #bar,body:has(#mp:not(.hide)) #hud,body:has(#career:not(.hide)) #bar,body:has(#career:not(.hide)) #hud{pointer-events:none}
+#intro,#career{position:fixed;inset:0;z-index:55;background:radial-gradient(120% 90% at 50% 0%,#17301f 0%,#0b140e 60%,#070b08 100%)}
+#mp{background:radial-gradient(120% 90% at 50% 0%,#17301f 0%,#0b140e 60%,#070b08 100%)!important;overflow-y:auto;align-items:flex-start!important}#mp .box{margin:auto}
 </style>
 <div id="hud">
   <div><div class="t">Golden Ace Golf</div><div class="s" id="holeinfo">Hole 1 of 3</div></div>
