@@ -1,0 +1,1440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Golden Ace Golf – Test: vs computer</title>
+<meta name="claude:search" content="A golf game where you can declare a one-shot Golden, Silver or Platinum Ace target and swing for a hole-in-one. Hold and pull down to swing, aim, pick a club. This test version has straighter shots, a first-time swing guide and a second Links course. Looks like a mobile golf game in dark green and gold.">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;600;700&family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#d4af37;--gold2:#f3d77a;--ink:#0d0f0c;--panel:rgba(10,12,9,.82);--text:#f4efe0;--muted:#b9b29a}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--ink);color:var(--text);font-family:Inter,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+#wrap{position:fixed;inset:0;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="wrap">
+<style>
+#hud{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;background:var(--panel);border-bottom:1px solid rgba(212,175,55,.35);font-size:13px}
+#hud .t{font-family:Cinzel,serif;color:var(--gold2);font-size:15px;letter-spacing:.04em}
+#hud .s{color:var(--muted);font-size:12px;margin-top:2px}
+#hud .r{text-align:right}
+#hud b{color:var(--text)}
+#stage{position:relative;flex:1;min-height:0;background:#bcd9ea}
+#c3{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#mini{position:absolute;right:8px;top:8px;border:1px solid rgba(212,175,55,.7);border-radius:6px;background:#0d0f0c;box-shadow:0 2px 10px rgba(0,0,0,.4)}
+#mini.big{right:50%;top:50%;transform:translate(50%,-50%);z-index:4}
+#minihint{position:absolute;right:8px;font:600 9px Inter;color:#fff;text-shadow:0 1px 2px #000;pointer-events:none}
+#pend{position:absolute;left:50%;bottom:148px;transform:translateX(-50%);width:min(290px,78%);display:none;z-index:4;pointer-events:none}
+#pend span{display:block;text-align:center;font:700 12.5px Inter;color:#fff;text-shadow:0 1px 3px #000;margin-bottom:7px}
+#pend .tr{position:relative;height:24px;border-radius:12px;background:rgba(10,12,9,.88);border:1px solid rgba(255,255,255,.3);overflow:hidden}
+#pend .zn{position:absolute;top:0;bottom:0;left:38%;width:24%;background:linear-gradient(90deg,rgba(80,200,90,0),rgba(80,200,90,.35),rgba(120,235,120,.9),rgba(80,200,90,.35),rgba(80,200,90,0))}#pend .zn:after{content:'';position:absolute;left:48.5%;width:3%;top:0;bottom:0;background:#9cf08a;box-shadow:0 0 6px #9cf08a}
+#pend .mk{position:absolute;top:0;bottom:0;width:7px;margin-left:-3.5px;border-radius:3px;background:#fff;box-shadow:0 0 9px #fff}
+#wind{position:absolute;left:10px;bottom:22px;z-index:3;display:flex;align-items:center;gap:7px;padding:5px 10px 5px 8px;background:rgba(10,12,9,.74);border:1px solid rgba(243,215,122,.55);border-radius:11px;font:700 12px Inter;color:#fff;pointer-events:none}
+#wind b{display:inline-block;font-size:21px;line-height:1;color:#f3d77a}
+#wind small{display:block;font:500 9px Inter;color:#bdb596;margin-top:1px}
+#pw{position:absolute;left:50%;width:min(260px,70%);transform:translateX(-50%);bottom:108px;height:14px;background:rgba(10,12,9,.8);border-radius:7px;display:none}
+#pw i{position:absolute;left:2px;top:2px;bottom:2px;border-radius:5px;background:var(--gold)}
+#pw span{position:absolute;left:0;right:0;text-align:center;bottom:18px;font:600 12px Inter;color:#fff;text-shadow:0 1px 3px #000}
+#swing{position:absolute;left:50%;margin-left:-40px;bottom:14px;width:80px;height:80px;border-radius:50%;border:2px solid var(--gold);background:radial-gradient(circle at 50% 35%,#3a300d,#0d0b06);display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:none;box-shadow:0 3px 12px rgba(0,0,0,.45);z-index:3}
+#swing b{font:700 13px Cinzel,serif;color:var(--gold2);pointer-events:none}#swing small{font:500 8.5px Inter;color:var(--muted);pointer-events:none;text-align:center}
+#swing.off{opacity:.35}#knob{position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px;border-radius:50%;background:var(--gold2);display:none;pointer-events:none}
+#guide{position:absolute;left:50%;transform:translateX(-50%);bottom:112px;z-index:4;display:none;align-items:center;gap:10px;background:#f3d77a;color:#1a1405;border-radius:12px;padding:8px 12px;font:600 12.5px/1.35 Inter,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.4);pointer-events:none;white-space:nowrap}#guide.on{display:flex}#guide b{font-weight:800}#guide i{position:relative;width:14px;height:34px;border-radius:7px;background:rgba(26,20,5,.2)}#guide i:after{content:'';position:absolute;left:1px;top:1px;width:12px;height:12px;border-radius:50%;background:#1a1405;animation:gpull 1.4s ease-in-out infinite}@keyframes gpull{0%,15%{top:1px}70%,100%{top:21px}}
+#hint{position:absolute;left:12px;top:52px;max-width:58%;font:600 12px Inter;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none}
+#toast{position:absolute;left:50%;bottom:134px;transform:translateX(-50%);background:var(--panel);border:1px solid var(--gold);color:var(--text);padding:8px 14px;border-radius:10px;font-size:14px;font-weight:600;text-align:center;max-width:88%;opacity:0;transition:opacity .25s;pointer-events:none}
+#toast.on{opacity:1}
+#pop{position:absolute;left:50%;top:25%;width:92%;transform:translate(-50%,-50%) scale(1.5);text-align:center;pointer-events:none;opacity:0;z-index:5}
+#pop.on{animation:popIn .45s cubic-bezier(.2,1.4,.4,1) forwards}
+@keyframes popIn{0%{opacity:0;transform:translate(-50%,-50%) scale(1.8)}100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+#pop b{position:relative;display:block;font:700 42px/1.05 Fredoka,'Arial Rounded MT Bold','Varela Round',ui-rounded,'SF Pro Rounded',Nunito,sans-serif;letter-spacing:.03em;text-transform:uppercase;color:#1b0f05;-webkit-text-stroke:9px #1b0f05;stroke-linejoin:round;text-shadow:0 5px 0 rgba(0,0,0,.45),0 8px 18px rgba(0,0,0,.5)}
+#pop b::after{content:attr(data-t);position:absolute;left:0;right:0;top:0;background:var(--g,linear-gradient(#fff3a0,#ffc21f 45%,#ff8a00));-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;-webkit-text-stroke:0;text-shadow:none}
+#pop span{margin-top:8px;font:600 15px Fredoka,'Arial Rounded MT Bold',ui-rounded,Nunito,sans-serif;color:#fff;background:rgba(10,12,9,.75);border-radius:14px;padding:4px 14px}
+#dist{position:absolute;left:50%;top:34%;transform:translate(-50%,-50%) scale(.9);text-align:center;pointer-events:none;opacity:0;transition:opacity .35s,transform .35s;z-index:3;text-shadow:0 2px 8px rgba(0,0,0,.65)}
+#dist.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#dist b{display:block;font:700 48px/1 Fredoka,'Arial Rounded MT Bold',ui-rounded,Nunito,sans-serif;color:#fff;-webkit-text-stroke:2px rgba(0,0,0,.7);paint-order:stroke fill}#dist b small{font-size:18px;color:var(--gold2);margin-left:4px;letter-spacing:.04em}
+#dist span{display:block;margin-top:6px;font:600 13px Fredoka,'Arial Rounded MT Bold',ui-rounded,Nunito,sans-serif;color:#f3ecd6;background:rgba(10,12,9,.6);border-radius:12px;padding:3px 12px;display:inline-block}
+#bar{display:flex;gap:6px;align-items:stretch;padding:8px 10px;background:var(--panel);border-top:1px solid rgba(212,175,55,.35)}
+#clubs{flex:1;min-width:0;display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none}#clubs::-webkit-scrollbar{display:none}
+.club{flex:0 0 64px;scroll-snap-align:start;border:1px solid #3d4a35;background:#1b2317;color:var(--text);border-radius:10px;padding:8px 2px;font:600 12px Inter,sans-serif}
+.club small{display:block;color:var(--muted);font-weight:400;font-size:10px;margin-top:2px}
+.club.on{border-color:var(--gold);background:#2c2a14;color:var(--gold2)}
+.club:disabled{opacity:.35}
+#card{flex:0 0 150px;min-height:78px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;border:2.5px solid #c9a33a;box-shadow:0 0 0 1px #5a4510 inset;background:linear-gradient(180deg,#14110a,#070605);color:var(--gold2);border-radius:12px;font:700 15px/1.12 Cinzel,serif;letter-spacing:.02em;padding:8px 6px}
+#card small{display:block;font:600 12px/1.2 Inter,sans-serif;color:var(--muted);margin-top:4px;letter-spacing:0}
+#card small.w{font-weight:700;font-size:11px;color:#ffe9a8;margin-top:3px}
+#card small.m{font-weight:400;font-size:10.5px;opacity:.85;margin-top:2px}
+#card.on{background:linear-gradient(160deg,#f3d77a,#b88a1e);color:#1a1405}
+#card.on small{color:#3a2c05}
+#card:disabled{opacity:.35}
+.ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(5,6,4,.72);padding:20px;z-index:6}
+.ov.hide{display:none}
+#perf{position:absolute;left:10px;top:8px;z-index:3;background:rgba(10,12,9,.82);border:1.5px solid var(--gold);border-radius:10px;padding:4px 10px 5px;font:600 10.5px/1.3 Inter,sans-serif;color:#cfc8b0;pointer-events:none}
+#perf b{display:block;font:700 11.5px Cinzel,serif;color:var(--gold2);letter-spacing:.04em}
+#perf.gone{border-color:#555}#perf.gone b{color:#9a9480}
+#perf.prac{border-color:#4a4530}
+.chal{background:linear-gradient(160deg,#3a2c07,#120e05);border:1.5px solid var(--gold);border-radius:10px;padding:8px 10px;margin:0 0 12px;color:#f3ecd6;font-size:13px;line-height:1.4}
+.chal b{color:var(--gold2);font-family:Cinzel,serif;font-size:15px}
+.pbline{margin-top:8px;color:var(--gold2);font:600 13px Inter,sans-serif}
+#startpart.hide{display:none}
+.sl{display:none}.sl.on{display:block;animation:bUp .35s}
+.sl h2{font:700 19px Cinzel,serif;color:#f3ecd6;line-height:1.25;margin:4px 0 14px}
+.minis{display:flex;gap:8px;justify-content:center;margin-bottom:14px}
+.mc{flex:1;border-radius:9px;padding:8px 4px 7px;border:1.5px solid;font-family:Inter,sans-serif}
+.mc b{display:block;font:700 11px Cinzel,serif;letter-spacing:.04em}.mc i{display:block;font-style:normal;font-size:24px;line-height:1.2}
+.mc span{display:block;font-weight:700;font-size:12px}.mc em{display:block;font-style:normal;font-size:9.5px;opacity:.75;margin-top:2px}
+.mc.g{background:linear-gradient(160deg,#fff0b0 0%,#f0c445 38%,#c4911f 70%,#8f6811 100%);border-color:#ffe48f;color:#2b1d02;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 0 14px rgba(240,196,69,.35)}
+.mc.s{background:linear-gradient(160deg,#eef0f5 0%,#bcc2ce 40%,#8a92a2 75%,#6f7686 100%);border-color:#f4f5f9;color:#141b33;box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
+.mc.p{background:linear-gradient(160deg,#b9c3e0 0%,#7c88ab 40%,#4d5778 75%,#363e5a 100%);border-color:#eceffc;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 0 14px rgba(150,170,255,.3)}
+.demo{position:relative;display:inline-block;margin:2px 0 14px}
+.dcard{width:110px;border:2px solid #c9a33a;background:linear-gradient(180deg,#14110a,#070605);color:var(--gold2);border-radius:10px;font:700 14px Cinzel,serif;padding:9px 0 7px;animation:pulseG 1.4s infinite}
+.dcard small{display:block;font:400 10px Inter,sans-serif;color:var(--muted)}
+.tap{position:absolute;right:-18px;bottom:-14px;font-size:26px;animation:tapA 1.4s infinite}
+@keyframes tapA{0%,100%{transform:translate(0,0)}50%{transform:translate(-6px,-6px) scale(.9)}}
+@keyframes pulseG{0%,100%{box-shadow:0 0 0 0 rgba(212,175,55,.7)}60%{box-shadow:0 0 0 12px rgba(212,175,55,0)}}
+.how{text-align:left;margin:0 auto 12px;max-width:250px}.how div{color:var(--text);font-size:14px;padding:6px 0;display:flex;gap:10px;align-items:center}.how span{width:34px;text-align:center;font-size:18px}
+#dots{display:flex;gap:6px;justify-content:center;margin:6px 0 12px}#dots i{width:7px;height:7px;border-radius:50%;background:#4a4530}#dots i.on{background:var(--gold)}
+#nav{display:flex;gap:10px;justify-content:center}#nav button{margin:0}
+.sharerow{display:flex;gap:8px;margin:10px 0 2px}.sharerow>*{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;padding:10px 6px;border-radius:10px;font:600 13px Inter,sans-serif;text-decoration:none;cursor:pointer}.sharerow .wa{background:#1f8f4e;color:#fff;border:1px solid #2fb866}.box .sharerow button.ghost{width:auto;margin:0}
+.box button.ghost{background:transparent;color:var(--muted);border:1px solid #4a4530}
+#card.coach{animation:pulseG 1.3s infinite}
+#coach{position:absolute;right:8px;z-index:4;max-width:220px;padding-right:26px!important;background:#f3d77a;color:#1a1405;border-radius:12px;padding:9px 12px 10px;font:600 12.5px/1.35 Inter,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.4);pointer-events:auto;cursor:pointer;animation:bUp .4s}
+#coach u{position:absolute;right:9px;top:5px;text-decoration:none;font:700 16px/1 Inter,sans-serif;opacity:.6}
+#coach b{font-weight:800}#coach:after{content:'';position:absolute;right:42px;bottom:-138px;width:3px;height:138px;background:linear-gradient(#f3d77a,rgba(243,215,122,.2))}
+#coach.hide{display:none}#mp.hide{display:none!important}
+#courses button:nth-child(3){display:none}
+.stp .sh{font:700 16px Cinzel,serif;color:var(--gold2);margin:4px 0 8px;text-align:center}.stp.hide{display:none}#modes{display:grid;gap:8px;margin:4px 0 12px}#modes button{font:700 15px Cinzel,serif;padding:13px 8px;border-radius:12px;border:1px solid #3d4a35;background:#1b2317;color:var(--text)}#modes button small{display:block;font:500 11px Inter,sans-serif;color:#bdb596;margin-top:3px}#opps{grid-template-columns:1fr 1fr!important}#opps button[data-o=none]{display:none}#courses{grid-template-columns:1fr!important}#courses button{padding:14px 6px!important}
+body.prac2 #perf,body.prac2 #card,body.prac2 #arrL,body.prac2 #arrR,body.prac2 #coach,body.prac2 #vsbar,body.prac2 #labels,body.prac2 #hint,body.prac2 #guide,body.prac2 .r>div:first-child{display:none!important}
+#pracbar{position:absolute;left:10px;top:56px;z-index:5;display:none;gap:6px;flex-wrap:wrap;max-width:62%}body.prac2 #pracbar{display:flex}#pracbar button{font:700 11.5px Inter;padding:7px 10px;border-radius:9px;border:1px solid rgba(243,215,122,.6);background:rgba(10,12,9,.8);color:#f3d77a}
+#courses{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:4px 0 10px}#courses button{font:700 13px Cinzel,serif;padding:9px 4px;border-radius:10px;border:1px solid #3d4a35;background:#1b2317;color:var(--text)}#courses button small{display:block;font:500 9.5px Inter,sans-serif;color:#bdb596;margin-top:2px}#courses button.on{border-color:var(--gold);background:#2c2a14;color:var(--gold2)}
+#opps{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:4px 0 10px}#opps button{font:700 12.5px Cinzel,serif;padding:8px 3px;border-radius:10px;border:1px solid #3d4a35;background:#1b2317;color:var(--text)}#opps button small{display:block;font:500 9px Inter,sans-serif;color:#bdb596;margin-top:2px}#opps button.on{border-color:var(--gold);background:#2c2a14;color:var(--gold2)}
+#vsbar{position:absolute;right:10px;bottom:22px;max-width:128px;z-index:3;display:none;padding:4px 9px;background:rgba(10,12,9,.74);border:1px solid rgba(243,215,122,.55);border-radius:11px;font:700 11.5px Inter;color:#fff;pointer-events:none;line-height:1.35}#vsbar small{display:block;font:600 9px Inter;color:#f3d77a;letter-spacing:.06em}
+#vs{margin:6px 0 4px;padding:8px 10px;border-radius:10px;background:rgba(243,215,122,.1);border:1px solid rgba(243,215,122,.4);font:600 13px/1.4 Inter;color:#f3ecd0;text-align:center}#vs b{color:var(--gold2)}.vsres{padding:10px;margin-bottom:8px;border-radius:10px;border:1px solid var(--gold);background:#2c2a14;text-align:center;font:700 16px Cinzel,serif;color:var(--gold2)}
+#pick{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:4px 0 10px}
+#pick button{margin:0;padding:8px 0 6px;background:#1d2117;color:#f3ecd6;border:1.5px solid #4a4530;border-radius:10px;font:700 15px Inter,sans-serif;line-height:1.1}
+#pick button small{display:block;font:500 9.5px Inter,sans-serif;color:#bdb596;margin-top:2px}
+#pick button.sv{border-color:#c9ced8}#pick button.pt{border-color:#dfe2f5}
+#pick button:active{background:var(--gold);color:#1a1405}
+#holeinfo{text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer}
+.box{background:#12150f;border:1px solid var(--gold);border-radius:16px;padding:22px 20px;max-width:340px;width:100%;text-align:center}
+.box h1{font-family:Cinzel,serif;color:var(--gold2);font-size:22px;margin-bottom:10px}
+.box p{color:var(--text);font-size:14px;line-height:1.5;margin-bottom:10px}
+.box p.m{color:var(--muted);font-size:12px}
+.box button{margin-top:6px;background:var(--gold);color:#1a1405;border:0;border-radius:10px;padding:11px 22px;font:700 15px Inter,sans-serif}
+#flash{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 45%,rgba(255,236,160,.95),rgba(212,175,55,.55) 40%,rgba(0,0,0,0) 75%);z-index:5}
+#flash.go{animation:flash 1.6s ease-out}
+@keyframes flash{0%{opacity:0}8%{opacity:1}100%{opacity:0}}
+#banner{position:absolute;left:0;right:0;top:22%;text-align:center;pointer-events:none;z-index:5;display:none}
+#banner.go{display:block}
+#banner .b1{font:700 46px Cinzel,serif;letter-spacing:.04em;background:linear-gradient(180deg,#fff4c2,#f3d77a 40%,#b8871f);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 6px rgba(0,0,0,.7));animation:bIn .7s cubic-bezier(.2,1.6,.4,1) both}
+#banner .b2{font:700 16px Cinzel,serif;letter-spacing:.18em;color:#fff;text-shadow:0 2px 6px #000;margin-top:4px;animation:bUp .6s .45s both}
+#banner .b3{font:600 13px Inter;color:#f3d77a;text-shadow:0 2px 6px #000;margin-top:8px;animation:bUp .6s .8s both}
+@keyframes bIn{from{transform:scale(3);opacity:0}to{transform:none;opacity:1}}
+@keyframes bUp{from{transform:translateY(16px);opacity:0}to{transform:none;opacity:1}}
+.box.acebox{border-width:2px;box-shadow:0 0 40px rgba(243,215,122,.5)}
+.gcard[data-k=silver]{border-color:#c8ccd4;background:linear-gradient(180deg,#eef1f5,#b9bfc9);box-shadow:0 0 0 1px #8a909a inset,0 0 40px rgba(220,230,255,.4)}
+.gcard[data-k=silver] .k,.gcard[data-k=silver] .t{color:#1d2a4a}.gcard[data-k=silver] .d{color:#3b4766}
+.gcard[data-k=silver] .g{background:linear-gradient(180deg,#2a3a66,#0f1830);-webkit-background-clip:text;background-clip:text}
+.gcard[data-k=silver] .h{background:#1d2a4a;border-color:#1d2a4a}.gcard[data-k=silver] .seal{border-color:#1d2a4a;color:#1d2a4a}
+.gcard[data-k=plat]{border-color:#e6e8f0;background:linear-gradient(180deg,#22252f,#08090d);box-shadow:0 0 0 1px #6c7088 inset,0 0 40px rgba(190,200,255,.45)}
+.gcard[data-k=plat] .g{background:linear-gradient(180deg,#ffffff,#9aa0b8);-webkit-background-clip:text;background-clip:text;font-size:30px}
+.gcard[data-k=plat] .k,.gcard[data-k=plat] .t{color:#e8eaf4}.gcard[data-k=plat] .d,.gcard[data-k=plat] .t+.t{color:#b8bdd6!important}
+.gcard[data-k=plat] .h,.gcard[data-k=plat] .seal{border-color:#e6e8f0;color:#fff}
+#card[data-k=silver]{border-color:#c8ccd4;color:#eef0f4}#card[data-k=silver].on{background:linear-gradient(160deg,#f4f6fa,#9aa1ad);color:#1d2a4a}
+#card[data-k=plat]{border-color:#e6e8f0;color:#fff;background:linear-gradient(160deg,#2a2d3a,#0b0c12)}#card[data-k=plat].on{background:linear-gradient(160deg,#ffffff,#b8bdd6);color:#22252f}
+#banner[data-k=silver] .b1{background:linear-gradient(180deg,#ffffff,#d5dae3 45%,#8d95a3);-webkit-background-clip:text;background-clip:text}
+#banner[data-k=plat] .b1{background:linear-gradient(180deg,#ffffff,#e3e6ff 40%,#9aa0c8);-webkit-background-clip:text;background-clip:text;font-size:38px}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#arrL,#arrR{position:absolute;bottom:82px;display:flex;flex-direction:column-reverse;gap:6px;pointer-events:none;z-index:2;max-width:128px}
+#arrL{left:8px;align-items:flex-start}#arrR{right:8px;align-items:flex-end}
+.pill{display:flex;align-items:center;gap:6px;background:rgba(10,12,9,.8);border:1.5px solid var(--k);border-radius:20px;padding:4px 10px 4px 8px;color:#fff;font:700 10px/1.2 Inter,sans-serif;white-space:nowrap}
+#arrR .pill{flex-direction:row-reverse;padding:4px 8px 4px 10px}
+.pill em{font-style:normal;color:var(--k);line-height:0;display:block}
+.pill span{text-align:left}.pill b{display:block;font:700 9.5px Cinzel,serif;color:var(--k);letter-spacing:.04em}.pill span i{font-style:normal;font-weight:500;font-size:10px;color:#e8e2cc}
+.alab{position:absolute;transform:translate(-50%,-100%);white-space:nowrap;font:700 11px Inter;padding:3px 8px 4px;border-radius:8px;background:rgba(10,12,9,.78);border:1.5px solid var(--k);color:#fff;text-align:center;line-height:1.2}
+.alab b{font:700 10px Cinzel,serif;color:var(--k);letter-spacing:.06em;display:block}
+.alab i{font-style:normal;font-weight:500;font-size:9.5px;color:#cfc8b0;display:block}
+.alab.edge:after{display:none}
+.alab:after{content:'';position:absolute;left:50%;bottom:-6px;margin-left:-5px;border:5px solid transparent;border-top-color:var(--k);border-bottom:0}
+#big{font-family:Cinzel,serif;font-size:44px;color:var(--gold2);margin:4px 0 8px}
+#sub{font:700 13px Cinzel,serif;color:var(--gold);letter-spacing:.08em;margin-bottom:2px}
+table.sc{width:100%;border-collapse:collapse;margin:6px 0 12px;font-size:14px}
+table.sc td,table.sc th{border-bottom:1px solid #2c2a1a;padding:6px 4px}
+table.sc th{font:700 11px Cinzel,serif;color:var(--gold);letter-spacing:.06em}
+table.sc .ace{color:var(--gold2);font-weight:700}
+.gcard{width:220px;border-radius:12px;padding:12px 12px 10px;text-align:center;background:linear-gradient(180deg,#14110a,#070605);border:3px solid #c9a33a;box-shadow:0 0 0 1px #5a4510 inset,0 0 40px rgba(243,215,122,.35);font-family:Cinzel,serif;animation:pop .35s ease-out}
+@keyframes pop{from{transform:scale(.6) rotate(-6deg);opacity:0}to{transform:none;opacity:1}}
+.gcard .k{font-size:10px;letter-spacing:.12em;color:#e9d9a6}
+.gcard .g{font-size:38px;font-weight:700;line-height:1;margin-top:4px;background:linear-gradient(180deg,#f8e39a,#b8871f);-webkit-background-clip:text;background-clip:text;color:transparent}
+.gcard .d{font-size:10px;letter-spacing:.2em;color:#c9a33a;margin-bottom:2px}
+.gcard .h{display:inline-block;border:1.5px solid #c9a33a;border-radius:6px;padding:2px 12px;margin:-4px 0 6px;background:#0b0905}
+.gcard .h small{display:block;font-size:8px;color:#e9d9a6;letter-spacing:.1em}
+.gcard .h b{font-size:24px;color:#f4efe0}
+.gcard .t{font-size:9.5px;font-weight:700;color:#e9d9a6;letter-spacing:.04em;line-height:1.35}
+.gcard .sn{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font:600 7px Inter,sans-serif;color:#8d8160;border-top:1px solid #3d3215;padding-top:6px}
+.gcard .seal{width:30px;height:30px;border-radius:50%;border:1.5px solid #c9a33a;display:flex;align-items:center;justify-content:center;font:700 8px Cinzel,serif;color:#f3d77a}
+</style>
+<div id="hud">
+  <div><div class="t">Golden Ace Golf</div><div class="s" id="holeinfo">Hole 1 of 3</div></div>
+  <div class="r"><div>Strokes <b id="strokes">0</b> · Total <b id="total">E</b></div><div class="s" id="info">Tee</div></div>
+</div>
+<div id="stage">
+  <canvas id="c3"></canvas>
+  <canvas id="mini"></canvas>
+  <div id="minihint">TAP MAP</div>
+  <div id="perf"></div>
+  <div id="guide"><i></i><span><b>Hold SWING</b> and pull down for power.<br>Let go at the centre of the green.</span></div>
+  <div id="hint">Drag the screen to aim · use SWING to hit</div>
+  <div id="pw"><i></i><span></span></div>
+  <div id="pend"><span>Let go at the centre of the green</span><div class="tr"><div class="zn"></div><div class="mk"></div></div></div>
+  <div id="vsbar"></div><div id="mp" class="hide" style="position:fixed;inset:0;z-index:60;background:rgba(6,22,12,.94);display:flex;align-items:center;justify-content:center"><div class="box" style="max-width:340px;text-align:center"><h2 style="margin:0 0 8px">Play a friend</h2><div id="mpBody"></div><button id="mpBack" class="ghost" style="margin-top:12px;width:100%">Back</button></div></div>
+  <div id="pracbar"><button id="pr1">Reset ball</button><button id="pr2">Putting green</button><button id="pr3">Wind: off</button><button id="pr4">Exit</button></div>
+  <div id="wind"><b id="wa">&#8593;</b><div><span id="wt"></span><small>WIND</small></div></div>
+  <div id="swing"><div id="knob"></div><b>SWING</b><small>hold &amp; pull down</small></div>
+  <div id="labels"></div>
+  <div id="arrL"></div><div id="arrR"></div>
+  <div id="coach" class="hide"></div>
+  <div id="pop"><b></b><span></span></div>
+  <div id="dist"><b></b><span></span></div>
+  <div id="toast"></div>
+<style>
+.box button.carbtn{display:block;width:100%;font:700 16px Cinzel,serif;padding:14px 8px;border-radius:12px;border:1px solid var(--gold2);background:linear-gradient(#3a3216,#241f0c);color:var(--gold2);margin:2px 0 10px}.box button.carbtn small{display:block;font:500 11px Inter,sans-serif;color:#d9cf9e;margin-top:3px}
+#career .box,#carcard .box{max-height:92vh;overflow:auto}#carpause .box button{display:block;width:100%;margin-top:8px}#carlist{display:grid;gap:7px;margin:8px 0 10px}
+.box button.crow{display:grid;grid-template-columns:32px 1fr auto;gap:9px;align-items:center;text-align:left;padding:9px 10px;border-radius:12px;border:1px solid #3d4a35;background:#1b2317;color:var(--text);font:600 13px Inter}.box button.crow b{font:700 13px Cinzel,serif;color:var(--gold2);display:block}.box button.crow small{display:block;font:500 10.5px Inter;color:#bdb596;margin-top:1px}
+.box button.crow .n{width:30px;height:30px;border-radius:50%;background:#2a3322;display:grid;place-items:center;font:700 13px Cinzel,serif;color:var(--gold2)}.box button.crow.lock{opacity:.45}.box button.crow.next{border-color:var(--gold2);box-shadow:0 0 0 1px rgba(243,215,122,.35)}.box button.crow .st{font:700 12px Inter;color:var(--gold2);text-align:right;white-space:nowrap}
+.carc{margin:8px 0;padding:10px;border-radius:10px;background:rgba(243,215,122,.07);border:1px solid rgba(243,215,122,.25);text-align:center}.carc b{display:block;font:700 16px Cinzel,serif;color:var(--gold2)}.carc small{display:block;font:500 11.5px Inter;color:#d9cf9e;margin-top:2px}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}.chips span{padding:7px;border-radius:9px;background:#1b2317;border:1px solid #3d4a35;font:500 10.5px Inter;color:#bdb596;text-align:center}.chips b{display:block;font:700 12.5px Inter;color:var(--text);margin-top:1px}
+</style>
+  <div class="ov" id="intro">
+    <div class="box">
+      <h1>Golden Ace Golf</h1>
+      <div id="slides" style="display:none">
+      <div class="sl on">
+        <h2>Play regular golf.<br>Or go for an instant score.</h2>
+        <div class="minis"><div class="mc g"><b>GOLD</b><i>♛</i><span>Hole-in-one</span><em>Every hole</em></div><div class="mc s"><b>SILVER</b><i>♛</i><span>Eagle</span><em>Holes 5 &amp; 8</em></div><div class="mc p"><b>PLATINUM</b><i>♛</i><span>Hole scores 0</span><em>Hole 9</em></div></div>
+        <p>The crowned targets on the course are <b>Aces</b>. Declare one, land your ball inside it, and the hole is over.</p>
+      </div>
+      <div class="sl">
+        <h2>Declare first,<br>or it doesn't count.</h2>
+        <div class="demo"><div class="dcard">GOLD<small>Declare hole 1</small></div><span class="tap">👆</span></div>
+        <p>Tap the <b>card button</b> (bottom right) <b>before</b> you hit. The Golden Ace is <b>tee shot only</b>.</p>
+        <p class="m">It sits in the rough. Miss, and you play on from wherever you land. That's the gamble.</p>
+      </div>
+      <div class="sl">
+        <h2>How to hit</h2>
+        <div class="how"><div><span>👆↔</span>Drag the screen to <b>aim</b></div><div><span>⬇</span>Hold <b>SWING</b>, pull down for power</div><div><span>✋</span>The marker swings while you hold. <b>Let go at the centre</b></div><div><span>🌬</span>Check the <b>wind</b>: it pushes the ball</div></div>
+        <div class="chal">🏆 <b>The Perfect Round: 8</b><br>Golden Aces on holes 1–8, then the Platinum on 9 for a zero. Can you do it?</div>
+        <p class="m">Nine holes. One attempt per Ace. Rough prototype for testing.</p>
+      </div>
+      </div>
+      <div id="dots" style="display:none"><i class="on"></i><i></i><i></i></div>
+      <div id="nav" style="display:none"><button id="skip" class="ghost">Skip</button><button id="nxt">Next</button></div>
+      <div id="startpart">
+      <div class="stp" id="st1"><button id="careerBtn" class="carbtn">🏆 Career<small>10 rounds · beat the World No. 1</small></button><button id="mpBtn" class="carbtn" style="margin-top:8px">👥 Play a friend<small>online · share a 4-letter code</small></button><p class="m" style="text-align:center;margin:0 0 4px">or play a single round</p><h2 class="sh">1. Choose your course</h2>
+       <div id="courses"></div>
+       <button id="s1n">Next</button></div>
+      <div class="stp hide" id="st2"><h2 class="sh">2. How do you want to play?</h2>
+       <div id="modes"><button data-m="solo">Play a round<small>Just you · nine holes</small></button><button data-m="vs">Head to head<small>Take turns against a golfer · four levels</small></button><button data-m="prac">Practice range<small>Unlimited shots · no score</small></button></div>
+       <button class="ghost" data-b="1">Back</button></div>
+      <div class="stp hide" id="st3"><h2 class="sh">3. Choose your opponent</h2>
+       <p class="m" style="margin-bottom:6px">You take turns. Furthest from the hole plays next.</p>
+       <div id="opps"></div>
+       <button id="s3n">Next</button><button class="ghost" data-b="2">Back</button></div>
+      <div class="stp hide" id="st4"><h2 class="sh" id="st4h">Ready to play</h2>
+       <div class="chal">🏆 <b>The Perfect Round: 8</b><br>Start from hole 1 to go for it.</div>
+       <p class="m" style="margin-bottom:6px"><b>Start from hole:</b></p>
+       <div id="pick"></div>
+       <button id="go">Tee off from hole 1</button>
+       <button class="ghost" data-b="back4">Back</button></div>
+      <p class="m" style="margin-top:8px">Tap the hole name at the top any time to come back here.</p>
+      </div>
+      <p class="m" style="margin-top:10px;font-size:10.5px;opacity:.75">© 2026 Golden Ace Golf. All rights reserved.<br>Golden Ace Golf® is a registered UK trade mark (UK00004132113).</p>
+    </div>
+  </div>
+  <div class="ov hide" id="decl" style="padding:0"><div class="gcard"><div class="k">✦ GOLDEN ACE GOLF ✦</div><div class="g">GOLD</div><div class="d">DECLARATION</div>
+    <svg viewBox="0 0 100 110" width="120" height="132" style="display:block;margin:0 auto" aria-hidden="true"><defs><linearGradient id="gg" x1="0" x2="1"><stop offset="0" stop-color="#7a5a10"/><stop offset=".35" stop-color="#f6dc84"/><stop offset=".6" stop-color="#d4af37"/><stop offset="1" stop-color="#6b4e0c"/></linearGradient><radialGradient id="gl" cx=".5" cy=".55" r=".6"><stop offset="0" stop-color="rgba(255,226,140,.55)"/><stop offset="1" stop-color="rgba(255,226,140,0)"/></radialGradient></defs><rect width="100" height="110" fill="url(#gl)"/><path d="M20 30 L26 16 L32 28 L38 13 L44 27 L50 11 L56 27 L62 13 L68 28 L74 16 L80 30 Z" fill="url(#gg)"/><ellipse cx="50" cy="30" rx="30" ry="7" fill="#17120a"/><path d="M20 30 L20 92 Q50 102 80 92 L80 30 Q50 38 20 30Z" fill="url(#gg)"/><g stroke="rgba(60,40,5,.45)" stroke-width="1.2"><line x1="24" y1="36" x2="24" y2="92"/><line x1="30" y1="35" x2="30" y2="93"/><line x1="36" y1="34" x2="36" y2="94"/><line x1="42" y1="34" x2="42" y2="94"/><line x1="48" y1="33" x2="48" y2="95"/><line x1="54" y1="33" x2="54" y2="95"/><line x1="60" y1="34" x2="60" y2="94"/><line x1="66" y1="34" x2="66" y2="94"/><line x1="72" y1="35" x2="72" y2="93"/><line x1="78" y1="36" x2="78" y2="92"/></g><ellipse cx="50" cy="96" rx="34" ry="6" fill="#3a3020" opacity=".7"/></svg>
+    <div class="h"><small>HOLE</small><b id="cardhole">1</b></div><div class="t">DECLARES AN ATTEMPT<br>AT THE GOLDEN ACE</div><div class="t" style="color:#c9a33a;font-size:8.5px;margin-top:4px">INSTANT HOLE-IN-ONE</div><div class="sn"><span>SERIAL NO.<br id="x">GA-0001-GLD</span><span class="seal">ACE</span><span>TAP TO<br>CONTINUE</span></div></div></div>
+  <div id="flash"></div>
+  <div id="banner"><div class="b1">GOLDEN ACE</div><div class="b2">INSTANT HOLE-IN-ONE</div><div class="b3" id="b3"></div></div>
+  <div class="ov hide" id="career"><div class="box"><h1>Career</h1><p class="m" id="carsub"></p><div id="carlist"></div><button class="ghost" id="carback">Back</button></div></div>
+  <div class="ov hide" id="carcard"><div class="box" id="carcardbox"></div></div>
+  <div class="ov hide" id="carpause"><div class="box"><h1>Paused</h1><p class="m" id="carpt"></p><button id="carres">Resume</button><button class="ghost" id="carrst">Restart round</button><button class="ghost" id="carmp">Career map</button></div></div>
+  <div class="ov hide" id="end">
+    <div class="box">
+      <h1 id="endT">Holed</h1>
+      <div id="sub"></div>
+      <div id="big">4</div>
+      <p id="endP"></p>
+      <div id="vs"></div>
+      <div id="card2"></div>
+      <button id="next">Next hole</button>
+    </div>
+  </div>
+</div>
+<div id="bar">
+  <div id="clubs"></div>
+  <button id="card">GOLD<small>Declare</small></button>
+</div>
+</div>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+// ================= course data (units: yards; y runs from green (0) toward tee) =================
+const PARKLAND=[
+ {par:4,W:180,H:340,tee:{x:90,y:320},pin:{x:100,y:33},green:{x:100,y:35,rx:16,ry:13},
+  fw:[[90,306],[85,250],[80,190],[86,135],[97,82],[100,52]],fww:17,
+  bunk:[{x:122,y:50,r:6},{x:79,y:40,r:5},{x:104,y:168,r:5.5}],water:[{x:42,y:140,rx:22,ry:32}],
+  ace:{x:50,y:222},deep:[{x:46,y:213,rx:19,ry:17}],ob:[{x0:-1,x1:36,y0:170,y1:265}],slope:{x:.55,y:.2}},
+ {par:3,W:160,H:230,tee:{x:80,y:215},pin:{x:78,y:40},green:{x:78,y:42,rx:15,ry:12},
+  fw:[[80,200],[79,130],[78,62]],fww:11,
+  bunk:[{x:98,y:40,r:5},{x:61,y:30,r:4.5}],water:[{x:56,y:78,rx:22,ry:13}],
+  ace:{x:118,y:120},deep:[{x:120,y:116,rx:17,ry:15}],ob:[{x0:146,x1:161,y0:80,y1:170}],slope:{x:-.45,y:.25}},
+ {par:5,W:200,H:480,tee:{x:100,y:465},pin:{x:140,y:38},green:{x:140,y:40,rx:17,ry:14},
+  fw:[[100,450],[95,380],[90,300],[100,220],[125,150],[140,95],[140,60]],fww:18,
+  bunk:[{x:162,y:46,r:6},{x:121,y:26,r:5},{x:120,y:228,r:6},{x:72,y:330,r:6}],water:[{x:160,y:250,rx:28,ry:17},{x:104,y:76,rx:15,ry:19}],
+  ace:{x:52,y:372},deep:[{x:50,y:366,rx:16,ry:15}],ob:[{x0:-1,x1:30,y0:320,y1:420}],slope:{x:-.3,y:-.35}},
+ {par:4,W:190,H:390,tee:{x:120,y:375},pin:{x:66,y:38},green:{x:66,y:40,rx:16,ry:13},
+  fw:[[120,360],[122,290],[112,220],[85,150],[70,90],[68,58]],fww:17,
+  bunk:[{x:88,y:36,r:5},{x:49,y:52,r:5},{x:132,y:212,r:6}],water:[{x:40,y:200,rx:18,ry:26}],
+  ace:{x:155,y:285},deep:[{x:157,y:282,rx:15,ry:14}],ob:[{x0:178,x1:191,y0:230,y1:330}],slope:{x:.35,y:-.3}},
+ {par:4,W:215,H:410,tee:{x:90,y:395},pin:{x:95,y:40},green:{x:96,y:42,rx:16,ry:13},
+  fw:[[90,380],[92,300],[100,230],[104,160],[100,100],[96,60]],fww:17,
+  bunk:[{x:116,y:48,r:5},{x:77,y:32,r:5},{x:72,y:232,r:6}],water:[{x:168,y:190,rx:34,ry:52}],
+  ace:{x:52,y:305},silver:{x:172,y:186},deep:[{x:50,y:300,rx:16,ry:14}],ob:[{x0:-1,x1:20,y0:260,y1:350}],slope:{x:-.4,y:.2}},
+ {par:3,W:150,H:200,tee:{x:75,y:185},pin:{x:80,y:40},green:{x:80,y:42,rx:15,ry:12},
+  fw:[[75,172],[77,110],[79,60]],fww:10,
+  bunk:[{x:100,y:34,r:5},{x:60,y:36,r:4.5}],water:[{x:80,y:72,rx:30,ry:9}],
+  ace:{x:40,y:95},deep:[{x:38,y:92,rx:15,ry:13}],ob:[],slope:{x:.3,y:.35}},
+ {par:5,W:200,H:530,tee:{x:60,y:515},pin:{x:116,y:40},green:{x:116,y:42,rx:17,ry:14},
+  fw:[[60,500],[70,420],[100,340],[130,260],[140,180],[130,110],[118,62]],fww:18,
+  bunk:[{x:138,y:40,r:6},{x:96,y:30,r:5},{x:150,y:300,r:6},{x:85,y:140,r:6}],water:[{x:120,y:232,rx:60,ry:6},{x:150,y:70,rx:14,ry:16}],
+  ace:{x:110,y:430},deep:[{x:112,y:426,rx:15,ry:14}],ob:[{x0:150,x1:201,y0:380,y1:470}],slope:{x:-.3,y:.3}},
+ {par:4,W:170,H:370,tee:{x:85,y:355},pin:{x:85,y:38},green:{x:85,y:40,rx:15,ry:12},
+  fw:[[85,340],[85,250],[88,160],[86,90],[85,58]],fww:15,
+  bunk:[{x:70,y:160,r:5},{x:102,y:175,r:5},{x:104,y:40,r:5},{x:66,y:46,r:5}],water:[{x:35,y:110,rx:18,ry:24},{x:48,y:210,rx:21,ry:32}],
+  ace:{x:122,y:268},silver:{x:48,y:210},deep:[{x:124,y:265,rx:15,ry:13}],ob:[{x0:155,x1:171,y0:220,y1:310}],slope:{x:.4,y:.25}},
+ {par:4,W:200,H:450,tee:{x:100,y:435},pin:{x:110,y:40},green:{x:110,y:42,rx:17,ry:14},
+  fw:[[100,420],[95,340],[92,260],[98,180],[105,110],[108,62]],fww:18,
+  bunk:[{x:132,y:44,r:6},{x:90,y:30,r:5},{x:125,y:200,r:6}],water:[{x:38,y:82,rx:14,ry:20}],
+  ace:{x:60,y:350},plat:{x:68,y:64},deep:[{x:58,y:346,rx:15,ry:14},{x:68,y:64,rx:14,ry:13}],ob:[{x0:-1,x1:25,y0:300,y1:400}],slope:{x:-.35,y:.3}}
+];
+const LINKS=[
+ {par:4,W:190,H:360,tee:{x:95,y:345},pin:{x:88,y:36},green:{x:88,y:38,rx:15,ry:12},
+  fw:[[95,330],[100,270],[110,200],[104,130],[92,80],[88,52]],fww:19,
+  bunk:[{x:118,y:60,r:6},{x:70,y:44,r:5},{x:116,y:190,r:6},{x:84,y:150,r:5}],water:[{x:36,y:175,rx:20,ry:30}],
+  ace:{x:150,y:262},deep:[{x:152,y:259,rx:16,ry:15}],ob:[{x0:176,x1:191,y0:210,y1:320}],slope:{x:-.3,y:.2}},
+ {par:3,W:170,H:240,tee:{x:85,y:225},pin:{x:92,y:42},green:{x:92,y:44,rx:15,ry:12},
+  fw:[[85,212],[88,140],[92,66]],fww:12,
+  bunk:[{x:112,y:46,r:5},{x:70,y:36,r:4.5},{x:100,y:150,r:5}],water:[{x:130,y:90,rx:24,ry:14}],
+  ace:{x:40,y:150},deep:[{x:38,y:147,rx:15,ry:14}],ob:[{x0:-1,x1:20,y0:100,y1:200}],slope:{x:.4,y:-.2}},
+ {par:5,W:210,H:500,tee:{x:60,y:485},pin:{x:150,y:40},green:{x:150,y:42,rx:17,ry:14},
+  fw:[[60,470],[75,400],[110,330],[140,250],[152,170],[150,100],[150,62]],fww:19,
+  bunk:[{x:172,y:48,r:6},{x:128,y:30,r:5},{x:135,y:260,r:6},{x:50,y:380,r:6},{x:120,y:180,r:5}],water:[{x:80,y:120,rx:18,ry:22},{x:178,y:300,rx:24,ry:17}],
+  ace:{x:112,y:390},deep:[{x:114,y:387,rx:15,ry:14}],ob:[{x0:190,x1:211,y0:330,y1:430}],slope:{x:.35,y:-.3}},
+ {par:4,W:200,H:400,tee:{x:130,y:385},pin:{x:60,y:40},green:{x:60,y:42,rx:16,ry:13},
+  fw:[[130,370],[125,300],[105,230],[78,160],[64,100],[60,62]],fww:18,
+  bunk:[{x:82,y:34,r:5},{x:44,y:50,r:5},{x:118,y:240,r:6},{x:145,y:320,r:5}],water:[{x:165,y:180,rx:22,ry:30}],
+  ace:{x:80,y:290},deep:[{x:78,y:288,rx:16,ry:14}],ob:[{x0:-1,x1:20,y0:250,y1:350}],slope:{x:-.35,y:.3}},
+ {par:4,W:220,H:420,tee:{x:100,y:405},pin:{x:110,y:40},green:{x:110,y:42,rx:16,ry:13},
+  fw:[[100,390],[102,310],[108,230],[112,150],[110,90],[110,60]],fww:18,
+  bunk:[{x:132,y:48,r:5},{x:88,y:34,r:5},{x:78,y:240,r:6}],water:[{x:178,y:215,rx:34,ry:50}],
+  ace:{x:55,y:325},silver:{x:178,y:212},deep:[{x:53,y:322,rx:16,ry:14}],ob:[{x0:-1,x1:18,y0:280,y1:370}],slope:{x:.3,y:-.25}},
+ {par:3,W:160,H:210,tee:{x:80,y:195},pin:{x:82,y:42},green:{x:82,y:44,rx:14,ry:12},
+  fw:[[80,182],[81,120],[82,64]],fww:10,
+  bunk:[{x:104,y:36,r:5},{x:62,y:38,r:4.5},{x:46,y:100,r:5}],water:[{x:82,y:80,rx:28,ry:8}],
+  ace:{x:138,y:115},deep:[{x:136,y:112,rx:15,ry:13}],ob:[],slope:{x:-.3,y:.3}},
+ {par:5,W:210,H:540,tee:{x:150,y:525},pin:{x:70,y:40},green:{x:70,y:42,rx:17,ry:14},
+  fw:[[150,510],[140,430],[115,350],[85,270],[60,190],[62,110],[68,62]],fww:19,
+  bunk:[{x:92,y:44,r:6},{x:48,y:34,r:5},{x:130,y:330,r:6},{x:70,y:230,r:6}],water:[{x:170,y:300,rx:26,ry:16},{x:28,y:82,rx:12,ry:16}],
+  ace:{x:100,y:430},deep:[{x:98,y:428,rx:15,ry:14}],ob:[{x0:-1,x1:26,y0:330,y1:430}],slope:{x:.3,y:-.3}},
+ {par:4,W:190,H:380,tee:{x:95,y:365},pin:{x:95,y:38},green:{x:95,y:40,rx:15,ry:12},
+  fw:[[95,350],[100,270],[98,190],[96,110],[95,58]],fww:15,
+  bunk:[{x:78,y:180,r:5},{x:114,y:190,r:5},{x:112,y:42,r:5},{x:78,y:48,r:5}],water:[{x:40,y:205,rx:22,ry:32}],
+  ace:{x:145,y:275},silver:{x:40,y:205},deep:[{x:147,y:272,rx:15,ry:13}],ob:[{x0:172,x1:191,y0:230,y1:320}],slope:{x:-.4,y:.25}},
+ {par:4,W:210,H:440,tee:{x:105,y:425},pin:{x:120,y:40},green:{x:120,y:42,rx:17,ry:14},
+  fw:[[105,410],[100,330],[96,250],[104,170],[115,105],[118,62]],fww:18,
+  bunk:[{x:140,y:46,r:6},{x:100,y:30,r:5},{x:130,y:210,r:6}],water:[{x:40,y:100,rx:16,ry:22}],
+  ace:{x:55,y:335},plat:{x:152,y:72},deep:[{x:53,y:332,rx:15,ry:14},{x:152,y:72,rx:14,ry:13}],ob:[{x0:-1,x1:22,y0:290,y1:390}],slope:{x:-.3,y:.3}}
+];
+const PRAC=[
+ {par:4,W:180,H:440,tee:{x:90,y:420},pin:{x:90,y:60},green:{x:90,y:62,rx:16,ry:13},fw:[[90,400],[90,300],[90,200],[90,100],[90,66]],fww:34,bunk:[],water:[],ace:{x:8,y:8},deep:[],ob:[],slope:{x:0,y:0},prac:'range',nm:'Driving range'},
+ {par:2,W:120,H:120,tee:{x:60,y:78},pin:{x:60,y:60},green:{x:60,y:64,rx:36,ry:30},fw:[[60,76],[60,64]],fww:30,bunk:[],water:[],ace:{x:6,y:6},deep:[],ob:[],slope:{x:.25,y:.15},prac:'putt',nm:'Putting green'}];
+const COURSES=[
+ {name:'Parkland',tag:'Pines and fairways',holes:PARKLAND,trees:90,side:40,windMax:9,fog:'#c7dfea',apron:'#365f2a',leaf:['#21451d','#2c5826','#1a3a1a']},
+ {name:'Links',tag:'Open, windswept coast',holes:LINKS,trees:22,side:12,windMax:16,fog:'#cfe4ee',apron:'#6e7f3c',sea:1,leaf:['#5b6a2e','#6d7a36','#4b5827']},
+ {name:'Practice range',tag:'No score · unlimited shots',prac:1,holes:PRAC,trees:30,side:20,windMax:9,fog:'#c7dfea',apron:'#365f2a',leaf:['#21451d','#2c5826','#1a3a1a']}];
+/*WORLD:START*/
+const WORLD={"heath":[{"par":4,"W":200,"H":377,"tee":{"x":92,"y":362},"pin":{"x":86,"y":38},"green":{"x":86,"y":40,"rx":14,"ry":12},"fw":[[92,348],[102.0,202.0],[98.9,129.0],[86,56]],"fww":14,"bunk":[{"x":101,"y":39,"r":5},{"x":98,"y":41,"r":6},{"x":117.1,"y":121.1,"r":6},{"x":80.6,"y":228.3,"r":6},{"x":80.3,"y":218.2,"r":6},{"x":81.7,"y":164.4,"r":4.5}],"water":[],"ace":{"x":140.7,"y":265.1},"deep":[{"x":139.7,"y":262.1,"rx":16,"ry":14}],"ob":[{"x0":154.7,"x1":201,"y0":213.1,"y1":308.1}],"slope":{"x":0.37,"y":0.24}},{"par":3,"W":200,"H":230,"tee":{"x":95,"y":215},"pin":{"x":95,"y":38},"green":{"x":95,"y":40,"rx":15,"ry":11},"fw":[[95,201],[95,56]],"fww":9,"bunk":[{"x":82,"y":42,"r":5.5},{"x":108,"y":41,"r":5},{"x":81,"y":45,"r":5},{"x":82,"y":43,"r":4.5},{"x":78,"y":41,"r":4.5}],"water":[],"ace":{"x":135.0,"y":126.6},"deep":[{"x":134.0,"y":123.6,"rx":16,"ry":14}],"ob":[{"x0":149.0,"x1":201,"y0":74.6,"y1":169.6}],"slope":{"x":0.31,"y":0.33}},{"par":5,"W":200,"H":522,"tee":{"x":89,"y":507},"pin":{"x":111,"y":38},"green":{"x":111,"y":40,"rx":15,"ry":11},"fw":[[89,493],[116.5,383.8],[128.7,274.5],[125.2,165.2],[111,56]],"fww":14,"bunk":[{"x":125,"y":45,"r":6},{"x":98,"y":39,"r":6},{"x":106.4,"y":224.6,"r":4.5},{"x":143.2,"y":149.9,"r":5},{"x":147.1,"y":215.6,"r":5.5},{"x":145.9,"y":287.1,"r":6},{"x":99.9,"y":339.3,"r":6}],"water":[],"ace":{"x":152.7,"y":418.8},"deep":[{"x":151.7,"y":415.8,"rx":16,"ry":14}],"ob":[{"x0":166.7,"x1":201,"y0":366.8,"y1":461.8}],"slope":{"x":0.48,"y":0.35}},{"par":4,"W":200,"H":402,"tee":{"x":107,"y":387},"pin":{"x":108,"y":38},"green":{"x":108,"y":40,"rx":15,"ry":11},"fw":[[107,373],[97.4,293.8],[91.9,214.5],[98.2,135.2],[108,56]],"fww":16,"bunk":[{"x":123,"y":44,"r":4.5},{"x":122,"y":39,"r":6},{"x":116.1,"y":236.0,"r":4.5},{"x":72.3,"y":176.7,"r":6},{"x":71.4,"y":231.6,"r":4.5},{"x":117.9,"y":168.5,"r":5.5}],"water":[],"ace":{"x":56.2,"y":300.7},"deep":[{"x":55.2,"y":297.7,"rx":16,"ry":14}],"ob":[{"x0":-1,"x1":42.2,"y0":248.7,"y1":343.7}],"slope":{"x":0.47,"y":0.24}},{"par":4,"W":200,"H":402,"tee":{"x":91,"y":387},"pin":{"x":93,"y":38},"green":{"x":93,"y":40,"rx":14,"ry":11},"fw":[[91,373],[105.4,293.8],[112.6,214.5],[104.2,135.2],[93,56]],"fww":16,"bunk":[{"x":81,"y":41,"r":6},{"x":80,"y":47,"r":6},{"x":131.3,"y":204.6,"r":4.5},{"x":130.0,"y":265.0,"r":5},{"x":85.6,"y":240.4,"r":6},{"x":87.2,"y":237.9,"r":5.5}],"water":[{"x":50.4,"y":175,"rx":29,"ry":48}],"ace":{"x":149.4,"y":305.0},"deep":[{"x":148.4,"y":302.0,"rx":16,"ry":14}],"ob":[{"x0":163.4,"x1":201,"y0":253.0,"y1":348.0}],"slope":{"x":0.3,"y":-0.33},"silver":{"x":53.4,"y":172}},{"par":3,"W":200,"H":221,"tee":{"x":88,"y":206},"pin":{"x":109,"y":38},"green":{"x":109,"y":40,"rx":14,"ry":13},"fw":[[88,192],[109,56]],"fww":9,"bunk":[{"x":121,"y":47,"r":4.5},{"x":94,"y":46,"r":5.5},{"x":125,"y":45,"r":6},{"x":125,"y":39,"r":5.5},{"x":94,"y":37,"r":4.5}],"water":[],"ace":{"x":144.6,"y":116.7},"deep":[{"x":143.6,"y":113.7,"rx":16,"ry":14}],"ob":[{"x0":158.6,"x1":201,"y0":64.7,"y1":159.7}],"slope":{"x":0.48,"y":-0.3}},{"par":5,"W":200,"H":524,"tee":{"x":110,"y":509},"pin":{"x":113,"y":38},"green":{"x":113,"y":40,"rx":14,"ry":11},"fw":[[110,495],[126.5,385.2],[144.8,275.5],[135.7,165.8],[113,56]],"fww":14,"bunk":[{"x":126,"y":46,"r":4.5},{"x":98,"y":40,"r":6},{"x":164.1,"y":266.9,"r":5},{"x":160.1,"y":197.8,"r":4.5},{"x":121.7,"y":225.7,"r":5},{"x":123.4,"y":267.3,"r":4.5},{"x":113.8,"y":351.8,"r":5.5}],"water":[],"ace":{"x":79.9,"y":422.2},"deep":[{"x":78.9,"y":419.2,"rx":16,"ry":14}],"ob":[{"x0":-1,"x1":65.9,"y0":370.2,"y1":465.2}],"slope":{"x":0.25,"y":0.34}},{"par":4,"W":200,"H":391,"tee":{"x":89,"y":376},"pin":{"x":111,"y":38},"green":{"x":111,"y":40,"rx":14,"ry":11},"fw":[[89,362],[117.9,209.0],[118.1,132.5],[111,56]],"fww":14,"bunk":[{"x":99,"y":46,"r":5},{"x":96,"y":42,"r":4.5},{"x":98.9,"y":116.4,"r":4.5},{"x":98.9,"y":201.9,"r":5},{"x":131.2,"y":255.2,"r":5},{"x":97.0,"y":157.4,"r":5}],"water":[{"x":60.9,"y":209,"rx":30,"ry":51}],"ace":{"x":153.6,"y":284.8},"deep":[{"x":152.6,"y":281.8,"rx":16,"ry":14}],"ob":[{"x0":167.6,"x1":201,"y0":232.8,"y1":327.8}],"slope":{"x":-0.3,"y":-0.28},"silver":{"x":63.9,"y":206}},{"par":4,"W":200,"H":437,"tee":{"x":113,"y":422},"pin":{"x":130,"y":38},"green":{"x":130,"y":40,"rx":16,"ry":12},"fw":[[113,408],[103.2,320.0],[101.7,232.0],[113.3,144.0],[130,56]],"fww":16,"bunk":[{"x":114,"y":41,"r":4.5},{"x":112,"y":41,"r":5},{"x":122.8,"y":256.3,"r":4.5},{"x":81.8,"y":256.1,"r":5.5},{"x":130.4,"y":185.6,"r":6},{"x":130.9,"y":159.6,"r":4.5}],"water":[{"x":69.3,"y":196.8,"rx":18,"ry":34}],"ace":{"x":62.5,"y":331.2},"deep":[{"x":61.5,"y":328.2,"rx":16,"ry":14},{"x":168,"y":72,"rx":14,"ry":13}],"ob":[{"x0":-1,"x1":48.5,"y0":279.2,"y1":374.2}],"slope":{"x":0.46,"y":-0.23},"plat":{"x":168,"y":72}}],"stadium":[{"par":4,"W":200,"H":408,"tee":{"x":105,"y":393},"pin":{"x":93,"y":38},"green":{"x":93,"y":40,"rx":15,"ry":14},"fw":[[105,379],[113.7,217.5],[109.7,136.8],[93,56]],"fww":16,"bunk":[{"x":106,"y":39,"r":4.5},{"x":108,"y":37,"r":5},{"x":85.5,"y":133.9,"r":6},{"x":86.9,"y":274.9,"r":4.5}],"water":[{"x":149.1,"y":164.4,"rx":18,"ry":23}],"ace":{"x":69.4,"y":297.0},"deep":[{"x":68.4,"y":294.0,"rx":16,"ry":14}],"ob":[{"x0":-1,"x1":55.4,"y0":245.0,"y1":340.0}],"slope":{"x":0.35,"y":0.31}},{"par":3,"W":170,"H":222,"tee":{"x":85,"y":207},"pin":{"x":88,"y":38},"green":{"x":88,"y":40,"rx":15,"ry":12},"fw":[[85,193],[88,56]],"fww":10,"bunk":[],"water":[{"x":88,"y":65,"rx":29,"ry":11},{"x":61,"y":40,"rx":10,"ry":20},{"x":115,"y":40,"rx":10,"ry":20},{"x":88,"y":16,"rx":25,"ry":10}],"ace":{"x":40.6,"y":120.5},"deep":[{"x":39.6,"y":117.5,"rx":16,"ry":14}],"ob":[{"x0":-1,"x1":26.6,"y0":68.5,"y1":163.5}],"slope":{"x":0.25,"y":0.15}},{"par":5,"W":200,"H":532,"tee":{"x":100,"y":517},"pin":{"x":100,"y":38},"green":{"x":100,"y":40,"rx":15,"ry":12},"fw":[[100,503],[117.2,391.2],[123.4,279.5],[122.6,167.8],[100,56]],"fww":17,"bunk":[{"x":114,"y":44,"r":5},{"x":113,"y":37,"r":6},{"x":143.8,"y":363.0,"r":5},{"x":96.5,"y":312.9,"r":5},{"x":96.8,"y":344.6,"r":5}],"water":[{"x":164.6,"y":294.5,"rx":18,"ry":17}],"ace":{"x":69.9,"y":432.4},"deep":[{"x":68.9,"y":429.4,"rx":16,"ry":14}],"ob":[{"x0":-1,"x1":55.9,"y0":380.4,"y1":475.4}],"slope":{"x":0.36,"y":-0.21}},{"par":4,"W":200,"H":404,"tee":{"x":86,"y":389},"pin":{"x":73,"y":38},"green":{"x":73,"y":40,"rx":17,"ry":13},"fw":[[86,375],[73.6,295.2],[63.6,215.5],[63.0,135.8],[73,56]],"fww":15,"bunk":[{"x":54,"y":36,"r":4.5},{"x":88,"y":39,"r":5.5},{"x":88.9,"y":241.5,"r":5},{"x":85.7,"y":242.5,"r":4.5}],"water":[{"x":104.6,"y":231.4,"rx":22,"ry":58}],"ace":{"x":122.5,"y":307.6},"deep":[{"x":121.5,"y":304.6,"rx":16,"ry":14}],"ob":[{"x0":136.5,"x1":201,"y0":255.6,"y1":350.6}],"slope":{"x":0.45,"y":0.34}},{"par":4,"W":200,"H":412,"tee":{"x":105,"y":397},"pin":{"x":99,"y":38},"green":{"x":99,"y":40,"rx":16,"ry":12},"fw":[[105,383],[116.4,301.2],[119.6,219.5],[111.0,137.8],[99,56]],"fww":16,"bunk":[{"x":84,"y":36,"r":6},{"x":117,"y":37,"r":5.5},{"x":126.8,"y":106.9,"r":5.5},{"x":128.3,"y":110.8,"r":5.5}],"water":[{"x":168,"y":177,"rx":28,"ry":51}],"ace":{"x":69.7,"y":306.0},"deep":[{"x":68.7,"y":303.0,"rx":16,"ry":14}],"ob":[{"x0":-1,"x1":55.7,"y0":254.0,"y1":349.0}],"slope":{"x":-0.42,"y":-0.29},"silver":{"x":171,"y":174}},{"par":3,"W":200,"H":228,"tee":{"x":106,"y":213},"pin":{"x":121,"y":38},"green":{"x":121,"y":40,"rx":16,"ry":13},"fw":[[106,199],[121,56]],"fww":10,"bunk":[{"x":105,"y":43,"r":4.5},{"x":137,"y":43,"r":4.5},{"x":139,"y":40,"r":4.5}],"water":[],"ace":{"x":70.4,"y":128.3},"deep":[{"x":69.4,"y":125.3,"rx":16,"ry":14}],"ob":[{"x0":-1,"x1":56.4,"y0":76.3,"y1":171.3}],"slope":{"x":0.37,"y":0.28}},{"par":5,"W":200,"H":533,"tee":{"x":102,"y":518},"pin":{"x":117,"y":38},"green":{"x":117,"y":40,"rx":16,"ry":13},"fw":[[102,504],[120.1,392.0],[135.2,280.0],[133.7,168.0],[117,56]],"fww":16,"bunk":[{"x":100,"y":38,"r":6},{"x":133,"y":36,"r":4.5},{"x":145.9,"y":349.2,"r":5},{"x":101.3,"y":363.3,"r":4.5},{"x":146.4,"y":342.7,"r":4.5}],"water":[{"x":171.3,"y":213.0,"rx":15,"ry":25}],"ace":{"x":160.3,"y":428.1},"deep":[{"x":159.3,"y":425.1,"rx":16,"ry":14}],"ob":[{"x0":174.3,"x1":201,"y0":376.1,"y1":471.1}],"slope":{"x":0.28,"y":-0.37}},{"par":4,"W":200,"H":381,"tee":{"x":91,"y":366},"pin":{"x":109,"y":38},"green":{"x":109,"y":40,"rx":15,"ry":14},"fw":[[91,352],[104.6,278.0],[111.8,204.0],[117.7,130.0],[109,56]],"fww":15,"bunk":[{"x":94,"y":40,"r":6},{"x":96,"y":47,"r":5.5},{"x":136.3,"y":172.1,"r":5},{"x":135.8,"y":119.9,"r":5.5}],"water":[{"x":51.4,"y":196,"rx":30,"ry":49}],"ace":{"x":153.5,"y":284.0},"deep":[{"x":152.5,"y":281.0,"rx":16,"ry":14}],"ob":[{"x0":167.5,"x1":201,"y0":232.0,"y1":327.0}],"slope":{"x":0.32,"y":0.37},"silver":{"x":54.4,"y":193}},{"par":4,"W":210,"H":445,"tee":{"x":110,"y":430},"pin":{"x":95,"y":38},"green":{"x":95,"y":40,"rx":15,"ry":14},"fw":[[110,416],[112,308.0],[104,218.0],[98,128.0],[95,56]],"fww":15,"bunk":[{"x":129.1,"y":272.0,"r":5.5},{"x":121.7,"y":164.0,"r":5.5},{"x":109,"y":44,"r":5}],"water":[{"x":67.6,"y":236.0,"rx":20,"ry":62},{"x":69.5,"y":42,"rx":9,"ry":15}],"ace":{"x":157.4,"y":341.2},"deep":[{"x":156.4,"y":338.2,"rx":16,"ry":14},{"x":55,"y":74,"rx":14,"ry":13}],"ob":[{"x0":171.4,"x1":211,"y0":289.2,"y1":384.2}],"slope":{"x":-0.41,"y":-0.2},"plat":{"x":55,"y":74}}],"dune":[{"par":4,"W":210,"H":383,"tee":{"x":138,"y":368},"pin":{"x":123,"y":38},"green":{"x":123,"y":40,"rx":15,"ry":14},"fw":[[138,354],[124.8,279.5],[116.7,205.0],[116.4,130.5],[123,56]],"fww":17,"bunk":[{"x":140,"y":36,"r":5.5},{"x":109,"y":38,"r":5},{"x":138.6,"y":168.4,"r":5},{"x":142.1,"y":151.4,"r":6},{"x":96.7,"y":232.3,"r":5},{"x":144.9,"y":250.2,"r":5.5},{"x":141.7,"y":208.8,"r":6},{"x":94.8,"y":236.7,"r":5.5}],"water":[],"ace":{"x":79.9,"y":271.6},"deep":[{"x":78.9,"y":268.6,"rx":16,"ry":14}],"ob":[{"x0":-1,"x1":65.9,"y0":219.6,"y1":314.6}],"slope":{"x":-0.41,"y":0.36}},{"par":3,"W":210,"H":207,"tee":{"x":133,"y":192},"pin":{"x":132,"y":38},"green":{"x":132,"y":40,"rx":14,"ry":14},"fw":[[133,178],[132,56]],"fww":11,"bunk":[{"x":146,"y":44,"r":4.5},{"x":148,"y":46,"r":6},{"x":145,"y":45,"r":6},{"x":116,"y":44,"r":4.5},{"x":145,"y":47,"r":5},{"x":119,"y":37,"r":4.5},{"x":120,"y":39,"r":4.5}],"water":[],"ace":{"x":92.3,"y":98.2},"deep":[{"x":91.3,"y":95.2,"rx":16,"ry":14}],"ob":[{"x0":-1,"x1":78.3,"y0":46.2,"y1":141.2}],"slope":{"x":0.36,"y":0.4}},{"par":5,"W":210,"H":520,"tee":{"x":120,"y":505},"pin":{"x":62,"y":38},"green":{"x":62,"y":40,"rx":16,"ry":13},"fw":[[120,491],[100,382.2],[70,273.5],[58,164.8],[62,56]],"fww":16,"bunk":[{"x":109.6,"y":338.8,"r":6},{"x":89.2,"y":251.7,"r":6},{"x":82.0,"y":177.8,"r":6},{"x":78,"y":44,"r":5.5},{"x":72,"y":32,"r":5}],"water":[],"ace":{"x":152.3,"y":416.2},"deep":[{"x":151.3,"y":413.2,"rx":16,"ry":14}],"ob":[{"x0":166.3,"x1":211,"y0":364.2,"y1":459.2}],"slope":{"x":-0.31,"y":0.28}},{"par":4,"W":210,"H":395,"tee":{"x":129,"y":380},"pin":{"x":123,"y":38},"green":{"x":123,"y":40,"rx":16,"ry":12},"fw":[[129,366],[109.6,211.0],[112.8,133.5],[123,56]],"fww":17,"bunk":[{"x":141,"y":39,"r":5},{"x":138,"y":41,"r":5.5},{"x":89.1,"y":160.4,"r":6},{"x":86.2,"y":183.1,"r":6},{"x":94.0,"y":104.4,"r":6},{"x":133.5,"y":215.9,"r":5.5},{"x":133.0,"y":192.9,"r":4.5},{"x":87.9,"y":234.8,"r":4.5}],"water":[{"x":77.1,"y":115.9,"rx":19,"ry":23}],"ace":{"x":73.4,"y":289.0},"deep":[{"x":72.4,"y":286.0,"rx":16,"ry":14}],"ob":[{"x0":-1,"x1":59.4,"y0":237.0,"y1":332.0}],"slope":{"x":0.35,"y":-0.22}},{"par":4,"W":210,"H":401,"tee":{"x":132,"y":386},"pin":{"x":147,"y":38},"green":{"x":147,"y":40,"rx":17,"ry":13},"fw":[[132,372],[126.8,293.0],[125.4,214.0],[134.4,135.0],[147,56]],"fww":17,"bunk":[{"x":128,"y":40,"r":6},{"x":132,"y":41,"r":6},{"x":101.9,"y":212.7,"r":6},{"x":152.3,"y":165.0,"r":5.5},{"x":114.5,"y":111.9,"r":6},{"x":154.0,"y":167.4,"r":5.5},{"x":156.2,"y":145.6,"r":5},{"x":152.3,"y":176.2,"r":6}],"water":[{"x":71.0,"y":182,"rx":29,"ry":48}],"ace":{"x":86.2,"y":299.2},"deep":[{"x":85.2,"y":296.2,"rx":16,"ry":14}],"ob":[{"x0":-1,"x1":72.2,"y0":247.2,"y1":342.2}],"slope":{"x":-0.44,"y":0.28},"silver":{"x":74.0,"y":179}},{"par":3,"W":200,"H":214,"tee":{"x":110,"y":199},"pin":{"x":100,"y":38},"green":{"x":100,"y":40,"rx":15,"ry":11},"fw":[[110,185],[100,56]],"fww":10,"bunk":[{"x":83,"y":42,"r":6},{"x":117,"y":40,"r":6},{"x":92,"y":54,"r":5},{"x":108,"y":55,"r":5},{"x":104,"y":25,"r":5}],"water":[],"ace":{"x":152.5,"y":113.6},"deep":[{"x":151.5,"y":110.6,"rx":16,"ry":14}],"ob":[{"x0":166.5,"x1":201,"y0":61.6,"y1":156.6}],"slope":{"x":0.45,"y":-0.32}},{"par":5,"W":210,"H":531,"tee":{"x":136,"y":516},"pin":{"x":130,"y":38},"green":{"x":130,"y":40,"rx":16,"ry":13},"fw":[[136,502],[121.7,390.5],[110.7,279.0],[117.8,167.5],[130,56]],"fww":16,"bunk":[{"x":146,"y":40,"r":5},{"x":147,"y":40,"r":6},{"x":93.7,"y":215.6,"r":5},{"x":95.6,"y":207.4,"r":4.5},{"x":141.9,"y":162.5,"r":6},{"x":92.4,"y":211.3,"r":6},{"x":134.1,"y":225.5,"r":5},{"x":134.1,"y":234.9,"r":6},{"x":139.9,"y":171.0,"r":5.5}],"water":[],"ace":{"x":79.9,"y":431.1},"deep":[{"x":78.9,"y":428.1,"rx":16,"ry":14}],"ob":[{"x0":-1,"x1":65.9,"y0":379.1,"y1":474.1}],"slope":{"x":-0.37,"y":0.36}},{"par":4,"W":210,"H":370,"tee":{"x":128,"y":355},"pin":{"x":142,"y":38},"green":{"x":142,"y":40,"rx":15,"ry":14},"fw":[[128,341],[119.6,198.5],[129.5,127.2],[142,56]],"fww":18,"bunk":[{"x":159,"y":47,"r":5.5},{"x":128,"y":37,"r":5.5},{"x":149.7,"y":144.2,"r":6},{"x":98.4,"y":229.1,"r":5},{"x":100.0,"y":157.5,"r":5.5},{"x":155.3,"y":118.4,"r":5.5},{"x":104.5,"y":151.3,"r":4.5},{"x":144.8,"y":179.8,"r":6}],"water":[{"x":176,"y":199,"rx":30,"ry":44}],"ace":{"x":79.3,"y":261.9},"deep":[{"x":78.3,"y":258.9,"rx":16,"ry":14}],"ob":[{"x0":-1,"x1":65.3,"y0":209.9,"y1":304.9}],"slope":{"x":-0.34,"y":0.19},"silver":{"x":179,"y":196}},{"par":4,"W":210,"H":447,"tee":{"x":123,"y":432},"pin":{"x":134,"y":38},"green":{"x":134,"y":40,"rx":15,"ry":13},"fw":[[123,418],[117.2,327.5],[116.7,237.0],[121.8,146.5],[134,56]],"fww":17,"bunk":[{"x":118,"y":44,"r":6},{"x":148,"y":41,"r":5},{"x":101.6,"y":121.5,"r":6},{"x":100.8,"y":129.8,"r":5.5},{"x":141.6,"y":272.8,"r":4.5},{"x":95.1,"y":239.5,"r":6},{"x":143.3,"y":196.1,"r":5.5},{"x":142.7,"y":207.1,"r":5.5}],"water":[],"ace":{"x":69.2,"y":343.7},"deep":[{"x":68.2,"y":340.7,"rx":16,"ry":14},{"x":95,"y":69,"rx":14,"ry":13}],"ob":[{"x0":-1,"x1":55.2,"y0":291.7,"y1":386.7}],"slope":{"x":-0.45,"y":0.22},"plat":{"x":95,"y":69}}],"desert":[{"par":4,"W":200,"H":376,"tee":{"x":113,"y":361},"pin":{"x":131,"y":38},"green":{"x":131,"y":40,"rx":15,"ry":11},"fw":[[113,347],[135.8,274.2],[138.1,201.5],[144.0,128.8],[131,56]],"fww":13,"bunk":[{"x":144,"y":37,"r":6},{"x":144,"y":41,"r":4.5},{"x":117.5,"y":232.9,"r":6}],"water":[],"ace":{"x":93.1,"y":264.1},"deep":[{"x":92.1,"y":261.1,"rx":16,"ry":14}],"ob":[{"x0":-1,"x1":79.1,"y0":212.1,"y1":307.1}],"slope":{"x":0.3,"y":-0.17}},{"par":3,"W":200,"H":218,"tee":{"x":93,"y":203},"pin":{"x":69,"y":38},"green":{"x":69,"y":40,"rx":15,"ry":12},"fw":[[93,189],[69,56]],"fww":9,"bunk":[{"x":56,"y":42,"r":6},{"x":52,"y":41,"r":4.5}],"water":[],"ace":{"x":126.1,"y":117.6},"deep":[{"x":125.1,"y":114.6,"rx":16,"ry":14}],"ob":[{"x0":140.1,"x1":201,"y0":65.6,"y1":160.6}],"slope":{"x":-0.34,"y":0.3}},{"par":5,"W":200,"H":524,"tee":{"x":106,"y":509},"pin":{"x":70,"y":38},"green":{"x":70,"y":40,"rx":15,"ry":13},"fw":[[106,495],[117.9,385.2],[127.7,275.5],[98.6,165.8],[70,56]],"fww":14,"bunk":[{"x":54,"y":45,"r":4.5},{"x":83,"y":45,"r":4.5},{"x":144.8,"y":260.9,"r":5},{"x":116.8,"y":157.6,"r":5.5}],"water":[],"ace":{"x":71.6,"y":424.9},"deep":[{"x":70.6,"y":421.9,"rx":16,"ry":14}],"ob":[{"x0":-1,"x1":57.6,"y0":372.9,"y1":467.9}],"slope":{"x":-0.36,"y":-0.18}},{"par":4,"W":200,"H":372,"tee":{"x":100,"y":357},"pin":{"x":100,"y":38},"green":{"x":100,"y":40,"rx":15,"ry":13},"fw":[[100,343],[120.0,271.2],[137.0,199.5],[134.2,127.8],[100,56]],"fww":13,"bunk":[{"x":117,"y":39,"r":4.5},{"x":114,"y":37,"r":5},{"x":119.9,"y":188.8,"r":4.5}],"water":[],"ace":{"x":164.4,"y":269.4},"deep":[{"x":163.4,"y":266.4,"rx":16,"ry":14}],"ob":[{"x0":178.4,"x1":201,"y0":217.4,"y1":312.4},{"x0":-1,"x1":48,"y0":150,"y1":300},{"x0":150,"x1":201,"y0":60,"y1":200}],"slope":{"x":0.5,"y":-0.32}},{"par":4,"W":200,"H":409,"tee":{"x":111,"y":394},"pin":{"x":102,"y":38},"green":{"x":102,"y":40,"rx":15,"ry":13},"fw":[[111,380],[123.8,299.0],[122.8,218.0],[119.5,137.0],[102,56]],"fww":13,"bunk":[{"x":119,"y":36,"r":6},{"x":119,"y":47,"r":5},{"x":141.2,"y":278.9,"r":6}],"water":[{"x":168,"y":185,"rx":28,"ry":44}],"ace":{"x":79.7,"y":305.9},"deep":[{"x":78.7,"y":302.9,"rx":16,"ry":14}],"ob":[{"x0":-1,"x1":65.7,"y0":253.9,"y1":348.9}],"slope":{"x":-0.35,"y":0.31},"silver":{"x":171,"y":182}},{"par":3,"W":200,"H":215,"tee":{"x":106,"y":200},"pin":{"x":133,"y":38},"green":{"x":133,"y":40,"rx":15,"ry":11},"fw":[[106,186],[133,56]],"fww":9,"bunk":[{"x":117,"y":39,"r":6},{"x":150,"y":42,"r":5}],"water":[],"ace":{"x":73.4,"y":107.1},"deep":[{"x":72.4,"y":104.1,"rx":16,"ry":14}],"ob":[{"x0":-1,"x1":59.4,"y0":55.1,"y1":150.1}],"slope":{"x":0.36,"y":0.18}},{"par":5,"W":200,"H":528,"tee":{"x":95,"y":513},"pin":{"x":100,"y":38},"green":{"x":100,"y":40,"rx":14,"ry":13},"fw":[[95,499],[93.4,388.2],[87.2,277.5],[102.4,166.8],[100,56]],"fww":13,"bunk":[{"x":114,"y":39,"r":5},{"x":116,"y":37,"r":6},{"x":110.1,"y":364.7,"r":5},{"x":110.4,"y":242.1,"r":5.5}],"water":[],"ace":{"x":139.9,"y":424.2},"deep":[{"x":138.9,"y":421.2,"rx":16,"ry":14}],"ob":[{"x0":153.9,"x1":201,"y0":372.2,"y1":467.2},{"x0":-1,"x1":40,"y0":100,"y1":260},{"x0":160,"x1":201,"y0":240,"y1":420}],"slope":{"x":0.28,"y":-0.27}},{"par":4,"W":200,"H":384,"tee":{"x":97,"y":369},"pin":{"x":113,"y":38},"green":{"x":113,"y":40,"rx":16,"ry":13},"fw":[[97,355],[123.2,205.5],[124.0,130.8],[113,56]],"fww":13,"bunk":[{"x":128,"y":45,"r":6},{"x":131,"y":40,"r":6},{"x":102.6,"y":201.3,"r":6}],"water":[{"x":168,"y":224,"rx":28,"ry":44}],"ace":{"x":70.0,"y":280.6},"deep":[{"x":69.0,"y":277.6,"rx":16,"ry":14}],"ob":[{"x0":-1,"x1":56.0,"y0":228.6,"y1":323.6}],"slope":{"x":-0.46,"y":0.27},"silver":{"x":171,"y":221}},{"par":4,"W":200,"H":455,"tee":{"x":112,"y":440},"pin":{"x":103,"y":38},"green":{"x":103,"y":40,"rx":15,"ry":11},"fw":[[112,426],[127.9,333.5],[131.7,241.0],[121.4,148.5],[103,56]],"fww":13,"bunk":[{"x":87,"y":47,"r":5.5},{"x":119,"y":37,"r":4.5},{"x":140.2,"y":142.6,"r":5}],"water":[],"ace":{"x":84.1,"y":349.9},"deep":[{"x":83.1,"y":346.9,"rx":16,"ry":14},{"x":66,"y":74,"rx":14,"ry":13}],"ob":[{"x0":-1,"x1":70.1,"y0":297.9,"y1":392.9}],"slope":{"x":-0.28,"y":0.23},"plat":{"x":66,"y":74}}],"cliff":[{"par":4,"W":200,"H":412,"tee":{"x":130,"y":397},"pin":{"x":127,"y":38},"green":{"x":127,"y":40,"rx":13,"ry":10},"fw":[[130,383],[118.6,301.2],[112.5,219.5],[119.6,137.8],[127,56]],"fww":16,"bunk":[{"x":138,"y":38,"r":5},{"x":140,"y":36,"r":6},{"x":136.3,"y":248.7,"r":6}],"water":[],"ace":{"x":76.7,"y":308.9},"deep":[{"x":75.7,"y":305.9,"rx":16,"ry":14}],"ob":[{"x0":-1,"x1":62.7,"y0":256.9,"y1":351.9}],"slope":{"x":-0.5,"y":-0.27}},{"par":3,"W":180,"H":222,"tee":{"x":118,"y":207},"pin":{"x":44,"y":38},"green":{"x":44,"y":40,"rx":11,"ry":9},"fw":[[118,193],[44,56]],"fww":10,"bunk":[{"x":59,"y":41,"r":4.5},{"x":54,"y":51,"r":4},{"x":48,"y":29,"r":4}],"water":[],"ace":{"x":117.2,"y":117.5},"deep":[{"x":116.2,"y":114.5,"rx":16,"ry":14}],"ob":[{"x0":131.2,"x1":181,"y0":65.5,"y1":160.5}],"slope":{"x":0.37,"y":0.37}},{"par":5,"W":200,"H":400,"tee":{"x":120,"y":385},"pin":{"x":40,"y":38},"green":{"x":40,"y":40,"rx":15,"ry":10},"fw":[[120,371],[98,260.8],[70,166.2],[40,56]],"fww":15,"bunk":[{"x":110.3,"y":229.2,"r":6},{"x":86.0,"y":150.5,"r":5.5},{"x":54,"y":43,"r":5}],"water":[],"ace":{"x":151.1,"y":296.2},"deep":[{"x":150.1,"y":293.2,"rx":16,"ry":14}],"ob":[{"x0":165.1,"x1":201,"y0":244.2,"y1":339.2}],"slope":{"x":-0.48,"y":0.39}},{"par":4,"W":200,"H":402,"tee":{"x":113,"y":387},"pin":{"x":96,"y":38},"green":{"x":96,"y":40,"rx":15,"ry":11},"fw":[[113,373],[118.1,293.8],[117.4,214.5],[112.3,135.2],[96,56]],"fww":15,"bunk":[{"x":81,"y":44,"r":5},{"x":81,"y":43,"r":5},{"x":134.1,"y":151.6,"r":4.5}],"water":[],"ace":{"x":69.7,"y":299.3},"deep":[{"x":68.7,"y":296.3,"rx":16,"ry":14}],"ob":[{"x0":-1,"x1":55.7,"y0":247.3,"y1":342.3}],"slope":{"x":0.55,"y":-0.25}},{"par":4,"W":200,"H":429,"tee":{"x":121,"y":414},"pin":{"x":114,"y":38},"green":{"x":114,"y":40,"rx":14,"ry":10},"fw":[[121,400],[108.0,314.0],[101.7,228.0],[104.1,142.0],[114,56]],"fww":16,"bunk":[{"x":99,"y":37,"r":6},{"x":128,"y":45,"r":5},{"x":80.2,"y":173.0,"r":5}],"water":[{"x":39.9,"y":185,"rx":30,"ry":47}],"ace":{"x":62.9,"y":333.2},"deep":[{"x":61.9,"y":330.2,"rx":16,"ry":14}],"ob":[{"x0":-1,"x1":48.9,"y0":281.2,"y1":376.2}],"slope":{"x":0.47,"y":0.36},"silver":{"x":42.9,"y":182}},{"par":3,"W":200,"H":207,"tee":{"x":117,"y":192},"pin":{"x":103,"y":38},"green":{"x":103,"y":40,"rx":14,"ry":12},"fw":[[117,178],[103,56]],"fww":9,"bunk":[{"x":116,"y":47,"r":5.5},{"x":117,"y":37,"r":5}],"water":[],"ace":{"x":60.7,"y":97.0},"deep":[{"x":59.7,"y":94.0,"rx":16,"ry":14}],"ob":[{"x0":-1,"x1":46.7,"y0":45.0,"y1":140.0}],"slope":{"x":-0.64,"y":0.28}},{"par":5,"W":200,"H":530,"tee":{"x":125,"y":515},"pin":{"x":38,"y":38},"green":{"x":38,"y":40,"rx":13,"ry":11},"fw":[[125,501],[100,367.5],[58,256.2],[48,145.0],[38,56]],"fww":15,"bunk":[{"x":104.8,"y":323.0,"r":6},{"x":75.8,"y":225.1,"r":6},{"x":52,"y":42,"r":5}],"water":[],"ace":{"x":157.0,"y":426.2},"deep":[{"x":156.0,"y":423.2,"rx":16,"ry":14}],"ob":[{"x0":171.0,"x1":201,"y0":374.2,"y1":469.2}],"slope":{"x":0.64,"y":0.41}},{"par":4,"W":200,"H":375,"tee":{"x":110,"y":360},"pin":{"x":111,"y":38},"green":{"x":111,"y":40,"rx":13,"ry":10},"fw":[[110,346],[93.6,201.0],[100.5,128.5],[111,56]],"fww":15,"bunk":[{"x":125,"y":45,"r":5.5},{"x":98,"y":47,"r":6},{"x":74.9,"y":233.3,"r":5.5}],"water":[{"x":158.6,"y":210,"rx":31,"ry":49}],"ace":{"x":57.4,"y":270.2},"deep":[{"x":56.4,"y":267.2,"rx":16,"ry":14}],"ob":[{"x0":-1,"x1":43.4,"y0":218.2,"y1":313.2}],"slope":{"x":0.39,"y":-0.37},"silver":{"x":161.6,"y":207}},{"par":4,"W":200,"H":455,"tee":{"x":130,"y":440},"pin":{"x":46,"y":38},"green":{"x":46,"y":40,"rx":15,"ry":10},"fw":[[130,426],[112,315.0],[80,222.5],[56,130.0],[46,56]],"fww":14,"bunk":[{"x":107.0,"y":241.0,"r":6},{"x":78.2,"y":137.4,"r":5.5},{"x":60,"y":41,"r":5.5},{"x":56,"y":52,"r":5}],"water":[],"ace":{"x":163.9,"y":351.2},"deep":[{"x":162.9,"y":348.2,"rx":16,"ry":14},{"x":87,"y":70,"rx":14,"ry":13}],"ob":[{"x0":177.9,"x1":201,"y0":299.2,"y1":394.2}],"slope":{"x":-0.4,"y":0.32},"plat":{"x":87,"y":70}}],"oak":[{"par":4,"W":190,"H":413,"tee":{"x":86,"y":398},"pin":{"x":103,"y":38},"green":{"x":103,"y":40,"rx":15,"ry":13},"fw":[[86,384],[97.3,302.0],[106.7,220.0],[108.5,138.0],[103,56]],"fww":15,"bunk":[{"x":87,"y":41,"r":4.5},{"x":88,"y":43,"r":5},{"x":84.5,"y":171.9,"r":5.5},{"x":82.4,"y":263.8,"r":5.5},{"x":130.7,"y":189.5,"r":5.5},{"x":128.6,"y":225.9,"r":6},{"x":128.4,"y":141.8,"r":5},{"x":126.4,"y":111.1,"r":4.5},{"x":126.8,"y":116.5,"r":4.5}],"water":[{"x":150.9,"y":114.5,"rx":24,"ry":22}],"ace":{"x":138.2,"y":302.4},"deep":[{"x":137.2,"y":299.4,"rx":16,"ry":14}],"ob":[{"x0":152.2,"x1":191,"y0":250.4,"y1":345.4}],"slope":{"x":0.95,"y":0.44}},{"par":3,"W":190,"H":212,"tee":{"x":99,"y":197},"pin":{"x":107,"y":38},"green":{"x":107,"y":40,"rx":13,"ry":12},"fw":[[99,183],[107,56]],"fww":9,"bunk":[{"x":96,"y":47,"r":6},{"x":94,"y":39,"r":5},{"x":96,"y":46,"r":6},{"x":120,"y":41,"r":6},{"x":121,"y":40,"r":4.5},{"x":95,"y":37,"r":5.5},{"x":94,"y":45,"r":6},{"x":95,"y":42,"r":5}],"water":[],"ace":{"x":147.4,"y":113.9},"deep":[{"x":146.4,"y":110.9,"rx":16,"ry":14}],"ob":[{"x0":161.4,"x1":191,"y0":61.9,"y1":156.9}],"slope":{"x":0.9,"y":0.3}},{"par":5,"W":190,"H":531,"tee":{"x":90,"y":516},"pin":{"x":102,"y":38},"green":{"x":102,"y":40,"rx":14,"ry":13},"fw":[[90,502],[108.5,390.5],[117.4,279.0],[115.1,167.5],[102,56]],"fww":15,"bunk":[{"x":115,"y":37,"r":6},{"x":118,"y":37,"r":4.5},{"x":135.7,"y":231.0,"r":5.5},{"x":136.4,"y":181.2,"r":5},{"x":137.6,"y":226.2,"r":5.5},{"x":136.1,"y":180.8,"r":4.5},{"x":133.4,"y":354.7,"r":5},{"x":134.3,"y":338.5,"r":6},{"x":133.4,"y":156.2,"r":6},{"x":93.7,"y":198.9,"r":5}],"water":[{"x":155.3,"y":330.7,"rx":22,"ry":14}],"ace":{"x":61.8,"y":430.9},"deep":[{"x":60.8,"y":427.9,"rx":16,"ry":14}],"ob":[{"x0":-1,"x1":47.8,"y0":378.9,"y1":473.9}],"slope":{"x":0.64,"y":0.35}},{"par":4,"W":190,"H":415,"tee":{"x":95,"y":400},"pin":{"x":100,"y":38},"green":{"x":100,"y":40,"rx":15,"ry":11},"fw":[[95,386],[98,221.0],[100,56]],"fww":14,"bunk":[{"x":80.5,"y":214.4,"r":6},{"x":115.7,"y":214.4,"r":6},{"x":73.8,"y":234.2,"r":5},{"x":121.8,"y":234.2,"r":5},{"x":74.3,"y":194.6,"r":5},{"x":122.3,"y":194.6,"r":5},{"x":86,"y":46,"r":5.5},{"x":114,"y":44,"r":5.5}],"water":[],"ace":{"x":140.4,"y":310.2},"deep":[{"x":139.4,"y":307.2,"rx":16,"ry":14}],"ob":[{"x0":154.4,"x1":191,"y0":258.2,"y1":353.2}],"slope":{"x":0.68,"y":-0.69}},{"par":4,"W":190,"H":400,"tee":{"x":109,"y":385},"pin":{"x":102,"y":38},"green":{"x":102,"y":40,"rx":16,"ry":13},"fw":[[109,371],[99.1,292.2],[92.0,213.5],[93.7,134.8],[102,56]],"fww":15,"bunk":[{"x":85,"y":42,"r":5},{"x":84,"y":44,"r":4.5},{"x":76.7,"y":115.5,"r":5},{"x":74.3,"y":166.3,"r":4.5},{"x":72.6,"y":169.9,"r":5.5},{"x":117.3,"y":276.3,"r":6},{"x":74.3,"y":133.0,"r":6},{"x":116.3,"y":152.4,"r":5},{"x":114.6,"y":212.6,"r":6}],"water":[{"x":152,"y":227,"rx":34,"ry":45}],"ace":{"x":51.0,"y":291.6},"deep":[{"x":50.0,"y":288.6,"rx":16,"ry":14}],"ob":[{"x0":-1,"x1":37.0,"y0":239.6,"y1":334.6}],"slope":{"x":-0.69,"y":0.53},"silver":{"x":155,"y":224}},{"par":3,"W":190,"H":232,"tee":{"x":86,"y":217},"pin":{"x":74,"y":38},"green":{"x":74,"y":40,"rx":14,"ry":12},"fw":[[86,203],[74,56]],"fww":9,"bunk":[{"x":59,"y":47,"r":5.5},{"x":86,"y":41,"r":5.5},{"x":88,"y":42,"r":4.5},{"x":86,"y":47,"r":6},{"x":60,"y":42,"r":5.5},{"x":61,"y":39,"r":5.5},{"x":86,"y":39,"r":6},{"x":86,"y":39,"r":5.5}],"water":[],"ace":{"x":120.3,"y":120.3},"deep":[{"x":119.3,"y":117.3,"rx":16,"ry":14}],"ob":[{"x0":134.3,"x1":191,"y0":68.3,"y1":163.3}],"slope":{"x":-0.79,"y":-0.36}},{"par":5,"W":190,"H":534,"tee":{"x":97,"y":519},"pin":{"x":90,"y":38},"green":{"x":90,"y":40,"rx":14,"ry":11},"fw":[[97,505],[81.4,392.8],[67.1,280.5],[74.2,168.2],[90,56]],"fww":13,"bunk":[{"x":102,"y":37,"r":5},{"x":104,"y":46,"r":4.5},{"x":91.3,"y":303.3,"r":5.5},{"x":88.1,"y":233.1,"r":5},{"x":53.7,"y":198.2,"r":6},{"x":91.4,"y":223.5,"r":4.5},{"x":51.1,"y":300.6,"r":6},{"x":88.4,"y":223.6,"r":4.5},{"x":55.6,"y":331.5,"r":5},{"x":52.1,"y":228.7,"r":5.5}],"water":[],"ace":{"x":134.0,"y":425.6},"deep":[{"x":133.0,"y":422.6,"rx":16,"ry":14}],"ob":[{"x0":148.0,"x1":191,"y0":373.6,"y1":468.6}],"slope":{"x":0.58,"y":-0.4}},{"par":4,"W":190,"H":383,"tee":{"x":83,"y":368},"pin":{"x":75,"y":38},"green":{"x":75,"y":40,"rx":15,"ry":11},"fw":[[83,354],[88.3,279.5],[93.0,205.0],[84.2,130.5],[75,56]],"fww":15,"bunk":[{"x":88,"y":39,"r":4.5},{"x":58,"y":46,"r":6},{"x":114.6,"y":215.9,"r":5.5},{"x":114.2,"y":203.9,"r":5.5},{"x":65.8,"y":163.1,"r":5.5},{"x":65.8,"y":154.8,"r":5.5},{"x":66.7,"y":140.5,"r":4.5},{"x":70.1,"y":242.0,"r":6},{"x":106.1,"y":157.3,"r":4.5}],"water":[{"x":33,"y":223,"rx":29,"ry":51}],"ace":{"x":134.8,"y":286.6},"deep":[{"x":133.8,"y":283.6,"rx":16,"ry":14}],"ob":[{"x0":148.8,"x1":191,"y0":234.6,"y1":329.6}],"slope":{"x":0.99,"y":-0.41},"silver":{"x":36,"y":220}},{"par":4,"W":190,"H":435,"tee":{"x":100,"y":420},"pin":{"x":83,"y":38},"green":{"x":83,"y":40,"rx":14,"ry":11},"fw":[[100,406],[85.1,318.5],[77.7,231.0],[75.9,143.5],[83,56]],"fww":13,"bunk":[{"x":68,"y":47,"r":6},{"x":96,"y":44,"r":5.5},{"x":93.8,"y":136.1,"r":5.5},{"x":59.8,"y":200.5,"r":5.5},{"x":97.4,"y":202.5,"r":5.5},{"x":98.7,"y":246.9,"r":4.5},{"x":96.4,"y":128.2,"r":5.5},{"x":97.6,"y":242.1,"r":5},{"x":97.8,"y":232.4,"r":5}],"water":[],"ace":{"x":40.4,"y":338.0},"deep":[{"x":39.4,"y":335.0,"rx":16,"ry":14},{"x":126,"y":66,"rx":14,"ry":13}],"ob":[{"x0":-1,"x1":26.4,"y0":286.0,"y1":381.0}],"slope":{"x":-0.75,"y":-0.32},"plat":{"x":126,"y":66}}],"moor":[{"par":4,"W":190,"H":440,"tee":{"x":95,"y":425},"pin":{"x":95,"y":38},"green":{"x":95,"y":40,"rx":14,"ry":11},"fw":[[95,411],[100,233.5],[95,56]],"fww":12,"bunk":[{"x":81.0,"y":304.5,"r":5},{"x":114.0,"y":127.0,"r":5},{"x":82,"y":43,"r":5},{"x":108,"y":44,"r":5}],"water":[{"x":98.8,"y":190.9,"rx":38,"ry":5}],"ace":{"x":53.1,"y":335.2},"deep":[{"x":52.1,"y":332.2,"rx":16,"ry":14}],"ob":[{"x0":-1,"x1":39.1,"y0":283.2,"y1":378.2}],"slope":{"x":-0.36,"y":0.21}},{"par":3,"W":190,"H":220,"tee":{"x":105,"y":205},"pin":{"x":128,"y":38},"green":{"x":128,"y":40,"rx":14,"ry":12},"fw":[[105,191],[128,56]],"fww":9,"bunk":[{"x":141,"y":36,"r":5.5},{"x":114,"y":38,"r":6},{"x":141,"y":36,"r":4.5},{"x":143,"y":37,"r":6}],"water":[],"ace":{"x":70.8,"y":121.9},"deep":[{"x":69.8,"y":118.9,"rx":16,"ry":14}],"ob":[{"x0":-1,"x1":56.8,"y0":69.9,"y1":164.9}],"slope":{"x":0.54,"y":-0.23}},{"par":5,"W":190,"H":523,"tee":{"x":84,"y":508},"pin":{"x":60,"y":38},"green":{"x":60,"y":40,"rx":14,"ry":10},"fw":[[84,494],[100.3,384.5],[94.6,275.0],[89.2,165.5],[60,56]],"fww":12,"bunk":[{"x":44,"y":37,"r":5.5},{"x":48,"y":46,"r":5.5},{"x":75.9,"y":255.3,"r":4.5},{"x":77.4,"y":310.4,"r":5},{"x":106.9,"y":186.4,"r":4.5},{"x":109.5,"y":172.2,"r":5}],"water":[{"x":91.7,"y":215.5,"rx":38,"ry":6}],"ace":{"x":137.9,"y":414.0},"deep":[{"x":136.9,"y":411.0,"rx":16,"ry":14}],"ob":[{"x0":151.9,"x1":191,"y0":362.0,"y1":457.0}],"slope":{"x":0.53,"y":-0.29}},{"par":4,"W":190,"H":382,"tee":{"x":105,"y":367},"pin":{"x":101,"y":38},"green":{"x":101,"y":40,"rx":13,"ry":10},"fw":[[105,353],[89.2,278.8],[87.1,204.5],[90.5,130.2],[101,56]],"fww":12,"bunk":[{"x":114,"y":38,"r":5.5},{"x":113,"y":36,"r":6},{"x":70.6,"y":164.4,"r":5.5},{"x":73.0,"y":169.4,"r":4.5},{"x":108.1,"y":183.1,"r":5}],"water":[{"x":59.4,"y":116.9,"rx":16,"ry":20},{"x":87.8,"y":189.7,"rx":38,"ry":5}],"ace":{"x":49.9,"y":281.9},"deep":[{"x":48.9,"y":278.9,"rx":16,"ry":14}],"ob":[{"x0":-1,"x1":35.9,"y0":229.9,"y1":324.9}],"slope":{"x":-0.65,"y":0.26}},{"par":4,"W":190,"H":415,"tee":{"x":90,"y":400},"pin":{"x":114,"y":38},"green":{"x":114,"y":40,"rx":13,"ry":10},"fw":[[90,386],[84.9,303.5],[87.0,221.0],[95.5,138.5],[114,56]],"fww":12,"bunk":[{"x":125,"y":42,"r":5},{"x":129,"y":37,"r":5},{"x":103.5,"y":278.9,"r":5},{"x":104.9,"y":205.3,"r":5.5},{"x":71.2,"y":209.0,"r":5}],"water":[{"x":85.7,"y":270.5,"rx":38,"ry":5},{"x":100.7,"y":115.4,"rx":38,"ry":4},{"x":36,"y":196,"rx":32,"ry":49}],"ace":{"x":41.7,"y":316.9},"deep":[{"x":40.7,"y":313.9,"rx":16,"ry":14}],"ob":[{"x0":-1,"x1":27.7,"y0":264.9,"y1":359.9}],"slope":{"x":0.46,"y":0.45},"silver":{"x":39,"y":193}},{"par":3,"W":190,"H":206,"tee":{"x":106,"y":191},"pin":{"x":118,"y":38},"green":{"x":118,"y":40,"rx":12,"ry":10},"fw":[[106,177],[118,56]],"fww":9,"bunk":[{"x":129,"y":46,"r":5},{"x":104,"y":43,"r":6},{"x":106,"y":41,"r":4.5},{"x":132,"y":38,"r":4.5}],"water":[{"x":118,"y":61.5,"rx":15,"ry":10}],"ace":{"x":64.0,"y":106.1},"deep":[{"x":63.0,"y":103.1,"rx":16,"ry":14}],"ob":[{"x0":-1,"x1":50.0,"y0":54.1,"y1":149.1}],"slope":{"x":0.53,"y":0.45}},{"par":5,"W":190,"H":529,"tee":{"x":101,"y":514},"pin":{"x":115,"y":38},"green":{"x":115,"y":40,"rx":14,"ry":10},"fw":[[101,500],[80.8,389.0],[83.5,278.0],[88.1,167.0],[115,56]],"fww":11,"bunk":[{"x":101,"y":38,"r":6},{"x":130,"y":37,"r":5.5},{"x":99.8,"y":294.5,"r":4.5},{"x":105.4,"y":207.9,"r":5},{"x":62.5,"y":360.6,"r":5},{"x":66.7,"y":339.1,"r":5.5}],"water":[{"x":114.3,"y":329.4,"rx":16,"ry":15}],"ace":{"x":38.6,"y":420.6},"deep":[{"x":37.6,"y":417.6,"rx":16,"ry":14}],"ob":[{"x0":-1,"x1":24.6,"y0":368.6,"y1":463.6}],"slope":{"x":0.56,"y":-0.23}},{"par":4,"W":190,"H":376,"tee":{"x":93,"y":361},"pin":{"x":92,"y":38},"green":{"x":92,"y":40,"rx":13,"ry":10},"fw":[[93,347],[71.4,201.5],[77.1,128.8],[92,56]],"fww":11,"bunk":[{"x":81,"y":45,"r":5},{"x":79,"y":47,"r":6},{"x":55.0,"y":164.4,"r":5.5},{"x":64.9,"y":257.0,"r":4.5},{"x":62.9,"y":256.2,"r":6}],"water":[{"x":124.4,"y":189,"rx":29,"ry":46}],"ace":{"x":38.1,"y":273.4},"deep":[{"x":37.1,"y":270.4,"rx":16,"ry":14}],"ob":[{"x0":-1,"x1":24.1,"y0":221.4,"y1":316.4}],"slope":{"x":0.53,"y":-0.37},"silver":{"x":127.4,"y":186}},{"par":4,"W":190,"H":450,"tee":{"x":85,"y":435},"pin":{"x":93,"y":38},"green":{"x":93,"y":40,"rx":13,"ry":10},"fw":[[85,421],[102.3,329.8],[103.0,238.5],[100.8,147.2],[93,56]],"fww":11,"bunk":[{"x":78,"y":39,"r":5},{"x":78,"y":40,"r":4.5},{"x":81.5,"y":135.7,"r":5.5},{"x":117.1,"y":214.9,"r":4.5},{"x":85.9,"y":191.9,"r":5}],"water":[],"ace":{"x":148.3,"y":350.7},"deep":[{"x":147.3,"y":347.7,"rx":16,"ry":14},{"x":49,"y":72,"rx":14,"ry":13}],"ob":[{"x0":162.3,"x1":191,"y0":298.7,"y1":393.7}],"slope":{"x":0.5,"y":0.36},"plat":{"x":49,"y":72}}],"grand":[{"par":4,"W":200,"H":410,"tee":{"x":108,"y":395},"pin":{"x":76,"y":38},"green":{"x":76,"y":40,"rx":15,"ry":11},"fw":[[108,381],[112,283.5],[100,202.2],[86,121.0],[76,56]],"fww":15,"bunk":[{"x":124.0,"y":218.5,"r":6},{"x":74.8,"y":179.5,"r":5.5},{"x":62,"y":43,"r":5},{"x":90,"y":48,"r":5}],"water":[{"x":76,"y":59.5,"rx":15,"ry":7}],"ace":{"x":157.1,"y":306.2},"deep":[{"x":156.1,"y":303.2,"rx":16,"ry":14}],"ob":[{"x0":171.1,"x1":201,"y0":254.2,"y1":349.2}],"slope":{"x":-0.44,"y":-0.38}},{"par":3,"W":170,"H":222,"tee":{"x":85,"y":207},"pin":{"x":88,"y":38},"green":{"x":88,"y":40,"rx":14,"ry":11},"fw":[[85,193],[88,56]],"fww":10,"bunk":[],"water":[{"x":88,"y":64,"rx":28,"ry":11},{"x":62,"y":40,"rx":10,"ry":19},{"x":114,"y":40,"rx":10,"ry":19},{"x":88,"y":17,"rx":24,"ry":10}],"ace":{"x":40.6,"y":120.5},"deep":[{"x":39.6,"y":117.5,"rx":16,"ry":14}],"ob":[{"x0":-1,"x1":26.6,"y0":68.5,"y1":163.5}],"slope":{"x":-0.52,"y":-0.22}},{"par":5,"W":210,"H":540,"tee":{"x":110,"y":525},"pin":{"x":120,"y":38},"green":{"x":120,"y":40,"rx":14,"ry":11},"fw":[[110,511],[108,397.2],[92,283.5],[108,169.8],[120,56]],"fww":16,"bunk":[{"x":114.6,"y":283.5,"r":6},{"x":82.2,"y":192.5,"r":6},{"x":138,"y":42,"r":5.5}],"water":[{"x":120,"y":61.5,"rx":22,"ry":9},{"x":120,"y":18.5,"rx":14,"ry":9}],"ace":{"x":62.7,"y":436.2},"deep":[{"x":61.7,"y":433.2,"rx":16,"ry":14}],"ob":[{"x0":-1,"x1":48.7,"y0":384.2,"y1":479.2}],"slope":{"x":0.6,"y":-0.22}},{"par":4,"W":200,"H":425,"tee":{"x":100,"y":410},"pin":{"x":100,"y":38},"green":{"x":100,"y":40,"rx":15,"ry":10},"fw":[[100,396],[95,243.0],[100,124.0],[100,56]],"fww":14,"bunk":[{"x":86,"y":48,"r":6.5},{"x":90,"y":56,"r":5},{"x":116.3,"y":226.0,"r":6},{"x":77.3,"y":175.0,"r":6}],"water":[],"ace":{"x":141.5,"y":320.2},"deep":[{"x":140.5,"y":317.2,"rx":16,"ry":14}],"ob":[{"x0":155.5,"x1":201,"y0":268.2,"y1":363.2},{"x0":70,"x1":130,"y0":-1,"y1":22}],"slope":{"x":-0.47,"y":-0.45}},{"par":4,"W":210,"H":426,"tee":{"x":111,"y":411},"pin":{"x":117,"y":38},"green":{"x":117,"y":40,"rx":16,"ry":11},"fw":[[111,397],[101.2,226.5],[103.5,141.2],[117,56]],"fww":15,"bunk":[{"x":133,"y":47,"r":6},{"x":134,"y":39,"r":5},{"x":122.9,"y":221.9,"r":6},{"x":125.6,"y":198.2,"r":6}],"water":[{"x":38.3,"y":223,"rx":30,"ry":46}],"ace":{"x":56.8,"y":323.2},"deep":[{"x":55.8,"y":320.2,"rx":16,"ry":14}],"ob":[{"x0":-1,"x1":42.8,"y0":271.2,"y1":366.2}],"slope":{"x":-0.55,"y":-0.44},"silver":{"x":41.3,"y":220}},{"par":3,"W":170,"H":226,"tee":{"x":85,"y":211},"pin":{"x":85,"y":38},"green":{"x":85,"y":40,"rx":13,"ry":10},"fw":[[85,197],[85,56]],"fww":10,"bunk":[{"x":70,"y":42,"r":5},{"x":100,"y":42,"r":5}],"water":[{"x":85,"y":65.5,"rx":24,"ry":14}],"ace":{"x":41.0,"y":123.4},"deep":[{"x":40.0,"y":120.4,"rx":16,"ry":14}],"ob":[{"x0":-1,"x1":27.0,"y0":71.4,"y1":166.4}],"slope":{"x":0.62,"y":-0.35}},{"par":5,"W":210,"H":545,"tee":{"x":120,"y":530},"pin":{"x":85,"y":38},"green":{"x":85,"y":40,"rx":14,"ry":12},"fw":[[120,516],[135,401.0],[118,286.0],[80,230.8],[76,138.8],[85,56]],"fww":15,"bunk":[{"x":110.0,"y":378.0,"r":6},{"x":98.8,"y":125.0,"r":5.5},{"x":99,"y":44,"r":5},{"x":71,"y":40,"r":5}],"water":[{"x":121.3,"y":240.0,"rx":18,"ry":30}],"ace":{"x":83.8,"y":441.2},"deep":[{"x":82.8,"y":438.2,"rx":16,"ry":14}],"ob":[{"x0":-1,"x1":69.8,"y0":389.2,"y1":484.2}],"slope":{"x":-0.33,"y":0.22}},{"par":4,"W":210,"H":386,"tee":{"x":102,"y":371},"pin":{"x":104,"y":38},"green":{"x":104,"y":40,"rx":15,"ry":12},"fw":[[102,357],[119.0,206.5],[115.9,131.2],[104,56]],"fww":15,"bunk":[{"x":120,"y":37,"r":5.5},{"x":120,"y":41,"r":5.5},{"x":94.5,"y":253.0,"r":5.5},{"x":139.3,"y":232.8,"r":5.5}],"water":[{"x":52.5,"y":220,"rx":32,"ry":48}],"ace":{"x":156.6,"y":281.1},"deep":[{"x":155.6,"y":278.1,"rx":16,"ry":14}],"ob":[{"x0":170.6,"x1":211,"y0":229.1,"y1":324.1}],"slope":{"x":0.52,"y":-0.23},"silver":{"x":55.5,"y":217}},{"par":4,"W":210,"H":455,"tee":{"x":112,"y":440},"pin":{"x":98,"y":38},"green":{"x":98,"y":40,"rx":16,"ry":11},"fw":[[112,426],[114,315.0],[106,222.5],[100,130.0],[98,56]],"fww":15,"bunk":[{"x":131.4,"y":278.0,"r":6},{"x":124.0,"y":167.0,"r":6},{"x":113,"y":44,"r":5}],"water":[{"x":71.2,"y":259.5,"rx":20,"ry":70},{"x":62.5,"y":111.5,"rx":20,"ry":30}],"ace":{"x":159.3,"y":351.2},"deep":[{"x":158.3,"y":348.2,"rx":16,"ry":14},{"x":141,"y":70,"rx":14,"ry":13}],"ob":[{"x0":173.3,"x1":211,"y0":299.2,"y1":394.2}],"slope":{"x":0.6,"y":-0.31},"plat":{"x":141,"y":70}}]};
+[
+{name:'Sandhill Heath',tag:'Heather, pines and pot bunkers',trees:110,side:36,windMax:11,fog:'#cdd8cf',apron:'#4a5a34',leaf:['#2a4a26','#35572b','#203d20'],pal:{r:'#4d6334',f1:'#5a8a3c',f2:'#69a047',d:'#3a4a2a'},holes:WORLD.heath},
+{name:'Stadium Lakes',tag:'Water, water everywhere',trees:60,side:24,windMax:8,fog:'#c9e2ec',apron:'#3a6a2e',leaf:['#24501f','#2f5f28','#1c3f1c'],holes:WORLD.stadium},
+{name:'Dune Shore',tag:'Sea, sand and gales',sea:1,trees:12,side:8,windMax:19,fog:'#d6e8ef',apron:'#7d8a45',leaf:['#6b7a3a','#7c8a44','#5b6a30'],pal:{r:'#7d8f45',f1:'#6d9a45',f2:'#7cae50',d:'#5f7438'},holes:WORLD.dune},
+{name:'Desert Canyon',tag:'Narrow fairways, canyon walls',trees:40,side:18,windMax:12,fog:'#ecdcb8',apron:'#c2a066',leaf:['#6f7a3a','#7e8a45','#5e6a30'],pal:{r:'#c8a96b',f1:'#6f9a3d',f2:'#80b04a',d:'#a8864f'},holes:WORLD.desert},
+{name:'Cliffside Coast',tag:'Ocean cliffs, tiny greens',sea:1,trees:30,side:10,windMax:15,fog:'#cfe6f0',apron:'#5f7f3a',leaf:['#2f5a2a','#3d6a32','#264c24'],holes:WORLD.cliff},
+{name:'Oakridge',tag:'Pew bunkers, lightning greens',trees:90,side:36,windMax:9,fog:'#d5dfc9',apron:'#3d6130',leaf:['#4a5a1f','#5d6e26','#3c4a1a'],pal:{r:'#4f6b30',f1:'#568a3a',f2:'#64a044',d:'#3a5226'},holes:WORLD.oak},
+{name:'Black Moor',tag:'Long, narrow and windy',trees:36,side:16,windMax:16,fog:'#bcc6c9',apron:'#4a5436',leaf:['#3f4a2a','#4b5832','#333d22'],pal:{r:'#4a5a33',f1:'#527a3a',f2:'#5f8d44',d:'#34452a'},holes:WORLD.moor},
+{name:'The Grand Finale',tag:'The best holes in the world',trees:70,side:30,windMax:13,fog:'#cbe0ea',apron:'#365f2a',leaf:['#21451d','#2c5826','#1a3a1a'],holes:WORLD.grand}
+].forEach(c=>COURSES.push(c));
+/*WORLD:END*/
+let HOLES=PARKLAND,COURSE=COURSES[0],CAR=null,CARWIN=false;
+const PN=k=>k==='plat'?'<small class="w">Outside 100 yds only</small>':'';
+const PAYOFF={gold:'Instant hole-in-one',silver:'Instant eagle',plat:'Score 0 for the hole'};
+const KIND={
+ gold:{name:'Golden Ace',card:'GOLD',sub:'INSTANT HOLE-IN-ONE',col:[.88,.63,.15],dark:[.54,.42,.09],glow:[1,.9,.5],pal:[[1,.84,.35],[1,.93,.6],[.85,.62,.15],[1,1,1],[1,.75,.2]],css:'#d4af37'},
+ silver:{name:'Silver Ace',card:'SILVER',sub:'INSTANT EAGLE',col:[.62,.65,.71],dark:[.45,.47,.52],glow:[.85,.92,1],pal:[[.9,.92,.96],[1,1,1],[.7,.74,.8],[.8,.9,1],[.95,.95,.98]],css:'#c8ccd4'},
+ plat:{name:'Platinum Ace',card:'PLATINUM',sub:'HOLE SCORES ZERO',col:[.55,.58,.72],dark:[.5,.52,.6],glow:[.85,.85,1],pal:[[1,1,1],[.85,.9,1],[.8,.75,1],[.95,.97,1],[.7,.85,1]],css:'#e6e8f0'}
+};
+const ACE_SCALE=1.21,ACE_R=3.42*ACE_SCALE,ACE_H=9.8,WALL=ACE_H-1.1,NW=Math.PI/2,ND=.15,CUP_R=.24,CUP_D=.45;
+const ROCKS=[...Array(22)].map((_,i)=>{const a=i/22*Math.PI*2+Math.sin(i*7.1)*.2,r=ACE_R*(1.05+.35*Math.abs(Math.sin(i*3.7)));return{a,r,sx:.7+.5*Math.abs(Math.sin(i*5.3)),sy:.9+1.1*Math.abs(Math.cos(i*2.9)),sz:.6+.4*Math.abs(Math.sin(i*1.7)),y:.25+.9*Math.abs(Math.sin(i*4.1))}});
+const GEMS=[...Array(16)].map((_,i)=>({a:i/16*Math.PI*2+.15,r:ACE_R*(1.15+.25*Math.abs(Math.sin(i*2.3))),y:.5+1.3*Math.abs(Math.cos(i*3.1)),blue:i%3!==0}));
+const CLUBS={
+ driver:{n:'Driver',carry:240,apex:28,roll:14,disp:4,err:.07},
+ wood3:{n:'3 Wood',carry:215,apex:27,roll:11,disp:3.8,err:.065},
+ iron5:{n:'5 Iron',carry:175,apex:25,roll:9,disp:3.5,err:.06},
+ iron7:{n:'7 Iron',carry:155,apex:26,roll:8,disp:3.2,err:.06},
+ iron9:{n:'9 Iron',carry:135,apex:28,roll:6,disp:2.9,err:.057},
+ pw:{n:'P Wedge',carry:115,apex:29,roll:4.5,disp:2.6,err:.055},
+ sw:{n:'S Wedge',carry:85,apex:30,roll:2.5,disp:2.4,err:.05},
+ putter:{n:'Putter',speed:11.5}
+};
+const ORDER=['driver','wood3','iron5','iron7','iron9','pw','sw','putter'];
+const DECEL={fairway:6,tee:6,rough:16,deep:32,green:2.4,sand:45};
+const LIE={tee:{c:1,d:1},fairway:{c:1,d:1},green:{c:1,d:1},rough:{c:.85,d:1.6},deep:{c:.6,d:2.4},sand:{c:.7,d:2}};
+const NAME={tee:'Tee',fairway:'Fairway',rough:'Rough',deep:'Thick rough',green:'Green',sand:'Bunker',water:'Water',ob:'Out of bounds'};
+
+let guideSeen=0;try{guideSeen=localStorage.getItem('gag_guide')?1:0}catch(e){}
+let HI=0,HO,W,H,PAR,TEE,PIN,GREEN,FW,FWW,BUNK,WATERS,ACES,ACE,SILV,PLAT,DEEPS,OBS,SLOPE,TREES,LEN;
+const scores=[];
+function seeded(n){let s=n*7919+13;return()=>(s=(s*9301+49297)%233280)/233280}
+function distSeg(px,py,ax,ay,bx,by){const dx=bx-ax,dy=by-ay,l=dx*dx+dy*dy;let t=((px-ax)*dx+(py-ay)*dy)/l;t=Math.max(0,Math.min(1,t));return Math.hypot(px-ax-t*dx,py-ay-t*dy)}
+function inEll(x,y,e,pad=0){const a=(x-e.x)/(e.rx+pad),b=(y-e.y)/(e.ry+pad);return a*a+b*b<=1}
+function fwDist(x,y){let m=1e9;for(let i=0;i<FW.length-1;i++)m=Math.min(m,distSeg(x,y,FW[i][0],FW[i][1],FW[i+1][0],FW[i+1][1]));return m}
+function loadHole(i){
+ HI=i;HO=HOLES[i];({W,H,par:PAR,tee:TEE,pin:PIN,green:GREEN,fw:FW,fww:FWW,bunk:BUNK,water:WATERS,deep:DEEPS,ob:OBS,slope:SLOPE}=HO);
+ ACES=[{t:'gold',x:HO.ace.x,y:HO.ace.y,r:ACE_R,h:ACE_H}];ACE=ACES[0];SILV=PLAT=null;
+ if(HO.silver){SILV={t:'silver',x:HO.silver.x,y:HO.silver.y,r:ACE_R,h:ACE_H,wet:1};ACES.push(SILV)}
+ if(HO.plat){PLAT={t:'plat',x:HO.plat.x,y:HO.plat.y,r:ACE_R,h:ACE_H};ACES.push(PLAT)}
+ LEN=Math.round(Math.hypot(TEE.x-FW[0][0],TEE.y-FW[0][1])+FW.slice(1).reduce((a,p,k)=>a+Math.hypot(p[0]-FW[k][0],p[1]-FW[k][1]),0)+Math.hypot(FW[FW.length-1][0]-PIN.x,FW[FW.length-1][1]-PIN.y));
+ if(PAR===3)LEN=Math.round(Math.hypot(TEE.x-PIN.x,TEE.y-PIN.y));
+ // trees
+ const r=seeded(i+1);TREES=[];let tries=0;
+ while(TREES.length<COURSE.trees&&tries<5000){tries++;
+  const x=r()*W,y=r()*H,edge=x<24||x>W-24||y<10;
+  if(!edge&&r()>.12)continue;
+  if(fwDist(x,y)<FWW+9||inEll(x,y,GREEN,10)||DEEPS.some(d=>inEll(x,y,d,4))||Math.hypot(x-TEE.x,y-TEE.y)<14||ACES.some(a=>Math.hypot(x-a.x,y-a.y)<10))continue;
+  if(WATERS.some(w=>inEll(x,y,w,3))||BUNK.some(b=>Math.hypot(x-b.x,y-b.y)<b.r+4))continue;
+  TREES.push({x,y,s:.75+r()*.6,k:r()});
+ }
+ for(let k=0;k<COURSE.side;k++){const s=r();TREES.push({x:-6-r()*30,y:r()*H,s:.8+s*.6,k:r()});TREES.push({x:W+6+r()*30,y:r()*H,s:.8+r()*.6,k:r()})}
+ if(COURSE.sea)TREES=TREES.filter(t=>t.x>4&&t.y>16);
+}
+function surfaceTrim(){if(COURSE.sea)TREES=TREES.filter(t=>t.x>4&&t.y>16)}
+function surface(x,y){
+ if(x<0||x>W||y<0||y>H)return'ob';
+ for(const o of OBS)if(x>o.x0&&x<o.x1&&y>o.y0&&y<o.y1)return'ob';
+ for(const w of WATERS)if(inEll(x,y,w))return'water';
+ for(const b of BUNK)if(Math.hypot(x-b.x,y-b.y)<=b.r)return'sand';
+ if(inEll(x,y,GREEN))return'green';
+ if(Math.abs(x-TEE.x)<6&&Math.abs(y-TEE.y)<5)return'tee';
+ if(DEEPS.some(d=>inEll(x,y,d)))return'deep';
+ if(fwDist(x,y)<=FWW)return'fairway';
+ return'rough';
+}
+const d2=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+function allowed(c,l){
+ if(l==='green')return c==='putter';
+ if(c==='driver')return l==='tee'||l==='fairway';
+ if(c==='wood3')return l==='tee'||l==='fairway'||l==='rough';
+ if(l==='sand')return c==='sw'||c==='pw'||c==='iron9';
+ return true;
+}
+function lieMult(c,l){
+ let m=(LIE[l]||LIE.rough).c;
+ if(l==='sand'&&c==='sw')m=.95;
+ if(l==='deep'&&(c==='iron5'||c==='iron7'))m*=.85;
+ if(l==='rough'&&(c==='wood3'||c==='iron5'))m*=.9;
+ return m;
+}
+
+// ================= 2D painter (course texture + mini-map) =================
+function paintCourse(ctx,pw,ph,detail){
+ ctx.setTransform(pw/W,0,0,ph/H,0,0);
+ const PL=COURSE.pal||{};ctx.fillStyle=PL.r||'#3d6e2f';ctx.fillRect(0,0,W,H);
+ if(detail){const r=seeded(99);for(let i=0;i<W*H/6;i++){ctx.fillStyle=r()<.5?'rgba(0,0,0,.07)':'rgba(255,255,200,.05)';ctx.fillRect(r()*W,r()*H,.5,.5)}}
+ // thick rough
+ for(const DEEP of DEEPS){ctx.beginPath();ctx.ellipse(DEEP.x,DEEP.y,DEEP.rx,DEEP.ry,0,0,7);ctx.fillStyle=PL.d||'#284f20';ctx.fill();
+ if(detail){const r=seeded(5);ctx.strokeStyle='rgba(15,35,10,.5)';ctx.lineWidth=.25;for(let i=0;i<500;i++){const a=r()*7,d=Math.sqrt(r());const x=DEEP.x+Math.cos(a)*DEEP.rx*d,y=DEEP.y+Math.sin(a)*DEEP.ry*d;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+(r()-.5),y-1.2);ctx.stroke()}}}
+ // fairway (with mowing stripes on an offscreen layer)
+ const fwPath=c=>{c.beginPath();FW.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]))};
+ const off=document.createElement('canvas');off.width=pw;off.height=ph;const o=off.getContext('2d');o.setTransform(pw/W,0,0,ph/H,0,0);
+ o.lineCap='round';o.lineJoin='round';
+ fwPath(o);o.strokeStyle=PL.f1||'#4f8a3a';o.lineWidth=FWW*2+3;o.stroke();
+ fwPath(o);o.strokeStyle=PL.f2||'#5e9e44';o.lineWidth=FWW*2;o.stroke();
+ o.globalCompositeOperation='source-atop';for(let y=0;y<H;y+=8){o.fillStyle='rgba(255,255,255,.07)';o.fillRect(0,y,W,4)}
+ ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(off,0,0);ctx.restore();
+ // tee
+ ctx.fillStyle='#64a548';ctx.fillRect(TEE.x-6,TEE.y-5,12,10);
+ // water
+ for(const w of WATERS){ctx.beginPath();ctx.ellipse(w.x,w.y,w.rx+1.2,w.ry+1.2,0,0,7);ctx.fillStyle='#4c7c3a';ctx.fill();
+  const g=ctx.createRadialGradient(w.x,w.y,0,w.x,w.y,Math.max(w.rx,w.ry));g.addColorStop(0,'#2a6a9c');g.addColorStop(1,'#1d4f78');
+  ctx.beginPath();ctx.ellipse(w.x,w.y,w.rx,w.ry,0,0,7);ctx.fillStyle=g;ctx.fill();
+  if(detail){ctx.strokeStyle='rgba(255,255,255,.12)';ctx.lineWidth=.3;for(let k=1;k<6;k++){ctx.beginPath();ctx.ellipse(w.x,w.y,w.rx*k/6,w.ry*k/6,0,0,7);ctx.stroke()}}}
+ // green
+ ctx.beginPath();ctx.ellipse(GREEN.x,GREEN.y,GREEN.rx+2,GREEN.ry+2,0,0,7);ctx.fillStyle='#5ca545';ctx.fill();
+ ctx.save();ctx.beginPath();ctx.ellipse(GREEN.x,GREEN.y,GREEN.rx,GREEN.ry,0,0,7);ctx.fillStyle='#74c757';ctx.fill();ctx.clip();
+ for(let x=GREEN.x-GREEN.rx;x<GREEN.x+GREEN.rx;x+=3){ctx.fillStyle='rgba(255,255,255,.06)';ctx.fillRect(x,GREEN.y-GREEN.ry,1.5,GREEN.ry*2)}
+ if(detail){const ang=Math.atan2(SLOPE.y,SLOPE.x);ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=.18;
+  for(let gx=-14;gx<=14;gx+=4)for(let gy=-12;gy<=12;gy+=4){const x=GREEN.x+gx,y=GREEN.y+gy,L=.9;ctx.beginPath();ctx.moveTo(x-Math.cos(ang-.6)*L,y-Math.sin(ang-.6)*L);ctx.lineTo(x,y);ctx.lineTo(x-Math.cos(ang+.6)*L,y-Math.sin(ang+.6)*L);ctx.stroke()}}
+ ctx.restore();
+ if(!detail){ctx.beginPath();ctx.arc(PIN.x,PIN.y,.35,0,7);ctx.fillStyle='#111';ctx.fill()}
+ else{ctx.beginPath();ctx.arc(PIN.x,PIN.y,.32,0,7);ctx.fillStyle='rgba(40,70,25,.45)';ctx.fill()}
+ // bunkers
+ for(const b of BUNK){ctx.beginPath();ctx.arc(b.x,b.y,b.r+.6,0,7);ctx.fillStyle='#4a7a35';ctx.fill();
+  const g=ctx.createRadialGradient(b.x-b.r*.3,b.y-b.r*.3,0,b.x,b.y,b.r);g.addColorStop(0,'#f2e2ad');g.addColorStop(1,'#d2bb7c');
+  ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,7);ctx.fillStyle=g;ctx.fill()}
+ // OB stakes
+ for(const o of OBS){const x=o.x0<0?o.x1:o.x0;for(let y=o.y0;y<=o.y1;y+=5){ctx.fillStyle='#fff';ctx.fillRect(x-.4,y-.4,.8,.8)}}
+ if(!detail){ctx.fillStyle='#1c3a18';for(const t of TREES)if(t.x>0&&t.x<W){ctx.beginPath();ctx.arc(t.x,t.y,3.5*t.s,0,7);ctx.fill()}
+  for(const a of ACES){ctx.beginPath();ctx.arc(a.x,a.y,a.r*1.5,0,7);ctx.fillStyle=KIND[a.t].css;ctx.fill()}}
+ if(PLAT){ctx.save();ctx.beginPath();ctx.arc(PLAT.x,PLAT.y,100,0,7);ctx.strokeStyle='rgba(235,238,250,.95)';ctx.lineWidth=detail?.7:1.4;ctx.setLineDash(detail?[2.5,1.5]:[4,3]);ctx.stroke();ctx.restore()}
+ ctx.setTransform(1,0,0,1,0,0);
+}
+
+// ================= tiny WebGL engine =================
+const cv=$('c3');
+const gl=cv.getContext('webgl',{antialias:true})||cv.getContext('experimental-webgl');
+if(!gl){$('intro').querySelector('p').textContent='Sorry, this device does not support 3D graphics in the browser.'}
+const VS=`attribute vec3 p;attribute vec3 n;attribute vec2 uv;uniform mat4 M,VP;varying vec3 vN;varying vec2 vUV;varying vec3 vW;
+void main(){vec4 w=M*vec4(p,1.);vW=w.xyz;vN=mat3(M)*n;vUV=uv;gl_Position=VP*w;}`;
+const FS=`#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+uniform vec3 C,L,E,FC;uniform float useT,spec,alpha,unlit,metal,ballm;uniform mat3 brot;uniform sampler2D T2;uniform vec2 F;uniform sampler2D T;varying vec3 vN;varying vec2 vUV;varying vec3 vW;
+void main(){vec3 base=useT>.5?texture2D(T,vUV).rgb:C;vec3 N=normalize(vN);if(!gl_FrontFacing)N=-N;float d=max(dot(N,L),0.);
+vec3 V=normalize(E-vW);vec3 Hh=normalize(L+V);float s=pow(max(dot(N,Hh),0.),30.)*spec;
+if(ballm>.5){N=normalize(vN);vec3 No=brot*N;vec3 q=No*12.;vec3 gr=vec3(cos(q.x)*sin(q.y)*sin(q.z),sin(q.x)*cos(q.y)*sin(q.z),sin(q.x)*sin(q.y)*cos(q.z))+.6*vec3(cos(q.y*1.7+1.)*sin(q.z*1.7),sin(q.x*1.7)*cos(q.z*1.7+2.),cos(q.x*1.7+3.)*sin(q.y*1.7));vec3 grW=gr*brot;vec3 Nd=normalize(N-.13*(grW-N*dot(grW,N)));d=max(dot(Nd,L),0.);float ao=.78+.22*smoothstep(-.9,.6,N.y);float sp2=pow(max(dot(Nd,Hh),0.),70.)*.9+pow(max(dot(N,Hh),0.),14.)*.18;float rim=pow(1.-max(dot(N,V),0.),3.)*.12;
+vec3 bc=base*(.5+.62*d)*ao+base*rim+vec3(1.,.97,.9)*sp2;
+bc=mix(bc,vec3(.1,.16,.4)*(.55+.55*d),smoothstep(.05,.025,abs(No.y))*.6);for(int sg=0;sg<2;sg++){vec3 D=vec3(0.,0.,sg==0?1.:-1.);float cz=dot(No,D);if(cz>.8){vec3 Tq=normalize(cross(vec3(0.,1.,0.),D));vec3 Bt=cross(D,Tq);float u=dot(No,Tq)*(sg==0?1.:-1.),v=dot(No,Bt);vec4 st=texture2D(T2,vec2(u,-v)/1.2+.5);bc=mix(bc,st.rgb*(.75+.5*d),st.a*.97);}}gl_FragColor=vec4(mix(bc,FC,clamp((length(vW-E)-F.x)/(F.y-F.x),0.,1.)),alpha);return;}
+vec3 col=unlit>.5?base:base*(.55+.6*d)+vec3(1.,.93,.75)*s;
+if(metal>.5&&unlit<.5){vec3 R=reflect(-V,N);float e=smoothstep(-.25,.7,R.y);float rim=pow(1.-max(dot(N,V),0.),2.);
+float st=pow(abs(R.x),5.)+.6*pow(max(R.z,0.),6.);col=base*(.22+.3*d)+base*mix(.3,1.45,e)+base*st*.9+vec3(1.,.97,.9)*(pow(max(dot(N,Hh),0.),40.)*1.4+rim*.2*e);}
+float f=clamp((length(vW-E)-F.x)/(F.y-F.x),0.,1.);gl_FragColor=vec4(mix(col,FC,f),alpha);}`;
+function sh(t,s){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(o);return o}
+const prog=gl.createProgram();gl.attachShader(prog,sh(gl.VERTEX_SHADER,VS));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(prog);gl.useProgram(prog);
+const A={p:gl.getAttribLocation(prog,'p'),n:gl.getAttribLocation(prog,'n'),uv:gl.getAttribLocation(prog,'uv')};
+const U={};['M','VP','C','L','E','FC','useT','spec','alpha','unlit','metal','ballm','brot','F','T','T2'].forEach(k=>U[k]=gl.getUniformLocation(prog,k));
+
+// the Golden Ace Golf logo that is printed on the ball (a small canvas, uploaded once)
+(function(){const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');x.clearRect(0,0,512,512);
+ const gold=x.createLinearGradient(0,60,0,450);gold.addColorStop(0,'#fff0a8');gold.addColorStop(.5,'#e6b730');gold.addColorStop(1,'#a8780f');
+ x.fillStyle='#1d5a33';x.beginPath();x.arc(256,256,248,0,7);x.fill();x.strokeStyle='#ffffff';x.fillStyle=gold;x.lineWidth=14;x.beginPath();x.arc(256,256,238,0,7);x.stroke();x.lineWidth=7;x.beginPath();x.arc(256,256,150,0,7);x.stroke();
+ const T='GOLDEN ACE GOLF',n=16;x.font='bold 70px Georgia,"Times New Roman",serif';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#ffffff';
+ for(let i=0;i<n;i++){const ch=i<T.length?T[i]:'\u2605';x.save();x.translate(256,256);x.rotate(-Math.PI/2+i*(Math.PI*2/n)+Math.PI/n);x.translate(0,-194);x.fillText(ch,0,0);x.restore()}
+ x.fillStyle=gold;
+ // crown
+ x.save();x.translate(256,262);x.beginPath();x.moveTo(-80,48);x.lineTo(-92,-34);x.lineTo(-44,8);x.lineTo(0,-62);x.lineTo(44,8);x.lineTo(92,-34);x.lineTo(80,48);x.closePath();x.fill();
+ x.fillRect(-82,56,164,22);x.restore();
+ gl.activeTexture(gl.TEXTURE1);const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.generateMipmap(gl.TEXTURE_2D);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+ gl.uniform1i(U.T2,1);gl.activeTexture(gl.TEXTURE0)})();
+gl.enable(gl.DEPTH_TEST);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+const aniso=gl.getExtension('EXT_texture_filter_anisotropic')||gl.getExtension('WEBKIT_EXT_texture_filter_anisotropic');
+function mesh(v){const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.STATIC_DRAW);return{b,n:v.length/8}}
+function tri(out,a,b,c){out.push(...a,...b,...c)}
+// vertex = [x,y,z,nx,ny,nz,u,v]
+function gCyl(rt,rb,h,seg,flute=0,open=true,nw=0,nd=0,skip=false){const o=[],V=[],NB=t=>{if(!nw)return 0;const D=Math.atan2(Math.sin(t),Math.cos(t));return Math.abs(D)<nw?Math.cos(Math.PI*D/(2*nw)):0};
+ for(let i=0;i<=seg;i++){const t=i/seg*Math.PI*2,f=1+flute*Math.cos(t*24),c=Math.cos(t),s=Math.sin(t),ny=(rb-rt)/h;
+  const df=-flute*24*Math.sin(t*24);let nx=f*c-df*(-s),nz=f*s-df*c;const nl=Math.hypot(nx,nz)||1;nx/=nl;nz/=nl;
+  V.push([[rb*f*c,0,rb*f*s,nx,ny,nz,i/seg,0],[rt*f*c,h*(1-nd*NB(t)),rt*f*s,nx,ny,nz,i/seg,1]])}
+ for(let i=0;i<seg;i++){if(skip&&nw&&Math.abs(Math.atan2(Math.sin((i+.5)/seg*Math.PI*2),Math.cos((i+.5)/seg*Math.PI*2)))<nw)continue;const[a,b]=V[i],[c,d]=V[i+1];tri(o,a,c,b);tri(o,b,c,d)}
+ if(!open)for(let i=0;i<seg;i++){const t0=i/seg*Math.PI*2,t1=(i+1)/seg*Math.PI*2;tri(o,[0,h,0,0,1,0,0,0],[rt*Math.cos(t1),h,rt*Math.sin(t1),0,1,0,0,0],[rt*Math.cos(t0),h,rt*Math.sin(t0),0,1,0,0,0])}
+ return mesh(o)}
+function gCrown(r,n,hv,ht,flare,nw=0){const o=[];const P=(a,y,rr)=>[rr*Math.cos(a),y,rr*Math.sin(a),Math.cos(a),0,Math.sin(a),0,0];
+ for(let k=0;k<n*2;k++){if(nw&&Math.abs(Math.atan2(Math.sin((k+.5)/(n*2)*Math.PI*2),Math.cos((k+.5)/(n*2)*Math.PI*2)))<nw)continue;const a0=k/(n*2)*Math.PI*2,a1=(k+1)/(n*2)*Math.PI*2,h0=k%2?ht:hv,h1=k%2?hv:ht;
+  const b0=P(a0,0,r),b1=P(a1,0,r),t0=P(a0,h0,r*(1+flare*h0)),t1=P(a1,h1,r*(1+flare*h1));tri(o,b0,b1,t0);tri(o,t0,b1,t1)}return mesh(o)}
+function gRing(r0,r1,seg){const o=[];for(let i=0;i<seg;i++){const a=i/seg*Math.PI*2,b=(i+1)/seg*Math.PI*2,p=(r,t)=>[r*Math.cos(t),0,r*Math.sin(t),0,1,0,0,0];tri(o,p(r0,a),p(r1,b),p(r1,a));tri(o,p(r0,a),p(r0,b),p(r1,b))}return mesh(o)}
+function gDisc(r,seg){const o=[];for(let i=0;i<seg;i++){const a=i/seg*Math.PI*2,b=(i+1)/seg*Math.PI*2;tri(o,[0,0,0,0,1,0,.5,.5],[r*Math.cos(b),0,r*Math.sin(b),0,1,0,0,0],[r*Math.cos(a),0,r*Math.sin(a),0,1,0,0,0])}return mesh(o)}
+function gSphere(r,la,lo){const o=[],P=(i,j)=>{const t=i/la*Math.PI,f=j/lo*Math.PI*2,x=Math.sin(t)*Math.cos(f),y=Math.cos(t),z=Math.sin(t)*Math.sin(f);return[x*r,y*r,z*r,x,y,z,0,0]};
+ for(let i=0;i<la;i++)for(let j=0;j<lo;j++){tri(o,P(i,j),P(i+1,j),P(i,j+1));tri(o,P(i,j+1),P(i+1,j),P(i+1,j+1))}return mesh(o)}
+function gBox(){const o=[],f=(n,u,v)=>{const c=(a,b)=>[n[0]*.5+u[0]*a+v[0]*b,n[1]*.5+u[1]*a+v[1]*b,n[2]*.5+u[2]*a+v[2]*b,...n,0,0];const p=[c(-.5,-.5),c(.5,-.5),c(.5,.5),c(-.5,.5)];tri(o,p[0],p[1],p[2]);tri(o,p[0],p[2],p[3])};
+ f([1,0,0],[0,1,0],[0,0,1]);f([-1,0,0],[0,0,1],[0,1,0]);f([0,1,0],[0,0,1],[1,0,0]);f([0,-1,0],[1,0,0],[0,0,1]);f([0,0,1],[1,0,0],[0,1,0]);f([0,0,-1],[0,1,0],[1,0,0]);return mesh(o)}
+function gPlane(x0,z0,x1,z1){const o=[],a=[x0,0,z0,0,1,0,0,0],b=[x1,0,z0,0,1,0,1,0],c=[x1,0,z1,0,1,0,1,1],d=[x0,0,z1,0,1,0,0,1];tri(o,a,c,b);tri(o,a,d,c);return mesh(o)}
+// matrices (column-major)
+function mul(a,b){const o=new Float32Array(16);for(let i=0;i<4;i++)for(let j=0;j<4;j++){let s=0;for(let k=0;k<4;k++)s+=a[k*4+j]*b[i*4+k];o[i*4+j]=s}return o}
+function persp(fov,asp,n,f){const t=1/Math.tan(fov/2),o=new Float32Array(16);o[0]=t/asp;o[5]=t;o[10]=(f+n)/(n-f);o[11]=-1;o[14]=2*f*n/(n-f);return o}
+function lookAt(e,c){let f=[c[0]-e[0],c[1]-e[1],c[2]-e[2]];let l=Math.hypot(...f);f=f.map(v=>v/l);
+ let s=[f[1]*0-f[2]*1,f[2]*0-f[0]*0,f[0]*1-f[1]*0];l=Math.hypot(...s)||1;s=s.map(v=>v/l);const u=[s[1]*f[2]-s[2]*f[1],s[2]*f[0]-s[0]*f[2],s[0]*f[1]-s[1]*f[0]];
+ return new Float32Array([s[0],u[0],-f[0],0,s[1],u[1],-f[1],0,s[2],u[2],-f[2],0,-(s[0]*e[0]+s[1]*e[1]+s[2]*e[2]),-(u[0]*e[0]+u[1]*e[1]+u[2]*e[2]),f[0]*e[0]+f[1]*e[1]+f[2]*e[2],1])}
+function M(x,y,z,sx=1,sy=sx,sz=sx,ry=0){const c=Math.cos(ry),s=Math.sin(ry);return new Float32Array([c*sx,0,-s*sx,0,0,sy,0,0,s*sz,0,c*sz,0,x,y,z,1])}
+
+const MESH={
+ cyl:gCyl(1,1,1,20,0,false),cone:gCyl(0,1,1,14),disc:gDisc(1,28),ball:gSphere(1,10,14),ballHi:gSphere(1,24,32),box:gBox(),
+ aceOut:gCyl(ACE_R,ACE_R,WALL,288,.04,true,NW,ND),crown:gCrown(ACE_R*1.01,14,.25,1.7,0,NW),band:gCyl(ACE_R*1.08,ACE_R*1.08,.45,96,0,true),bandN:gCyl(ACE_R*1.08,ACE_R*1.08,.45,96,0,true,NW,0,true),ring:gRing(.92,1,48),beam:gCyl(1,.9,1,40),aceIn:gCyl(ACE_R*.93,ACE_R*.93,WALL,96,0,true,NW,ND),petal:gCyl(0,.55,1.4,10),plinth:gCyl(ACE_R*1.12,ACE_R*1.18,.4,48,0,false),
+ apron:gPlane(-500,-500,700,1000),
+ cupWall:gCyl(CUP_R*.995,CUP_R*.995,CUP_D,32),cupLiner:gCyl(CUP_R*.99,CUP_R*.99,.085,32)
+};
+let groundTex=null,groundMesh=null,plateTex=null,plateMesh=null;
+function gVPlane(){const o=[],a=[-.5,0,0,0,0,1,0,1],b=[.5,0,0,0,0,1,1,1],c=[.5,1,0,0,0,1,1,0],d=[-.5,1,0,0,0,1,0,0];tri(o,a,b,c);tri(o,a,c,d);return mesh(o)}
+function buildPlate(){
+ const c=document.createElement('canvas');c.width=512;c.height=256;const x=c.getContext('2d');
+ let g=x.createLinearGradient(0,0,0,256);g.addColorStop(0,'#24262c');g.addColorStop(1,'#0a0b0e');x.fillStyle=g;x.fillRect(0,0,512,256);
+ const gold=x.createLinearGradient(0,0,512,0);gold.addColorStop(0,'#a87a18');gold.addColorStop(.3,'#f6dc84');gold.addColorStop(.55,'#d4af37');gold.addColorStop(.8,'#f3d77a');gold.addColorStop(1,'#9a6e12');
+ x.strokeStyle=gold;x.lineWidth=9;x.strokeRect(9,9,494,238);x.lineWidth=2;x.strokeRect(24,24,464,208);
+ // crown
+ x.fillStyle=gold;x.beginPath();x.moveTo(206,84);x.lineTo(206,50);x.lineTo(228,68);x.lineTo(256,40);x.lineTo(284,68);x.lineTo(306,50);x.lineTo(306,84);x.closePath();x.fill();
+ x.fillRect(206,88,100,8);
+ x.textAlign='center';x.textBaseline='alphabetic';
+ let fs=76;const font=n=>'700 '+n+'px Cinzel,"Times New Roman",Georgia,serif';x.font=font(fs);while(x.measureText('GOLDEN ACE').width>400&&fs>30){fs-=2;x.font=font(fs)}
+ x.fillStyle=gold;x.fillText('GOLDEN ACE',256,172);
+ x.font=font(34);x.fillStyle='#e9ecf3';
+ if('letterSpacing' in x)x.letterSpacing='12px';x.fillText('GOLF',262,218);if('letterSpacing' in x)x.letterSpacing='0px';
+ x.strokeStyle='#8f6f1c';x.lineWidth=2;x.beginPath();x.moveTo(60,208);x.lineTo(160,208);x.moveTo(352,208);x.lineTo(452,208);x.stroke();
+ if(plateTex)gl.deleteTexture(plateTex);plateTex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,plateTex);
+ gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.generateMipmap(gl.TEXTURE_2D);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+ if(groundTex)gl.bindTexture(gl.TEXTURE_2D,groundTex)}
+function buildGround(){
+ const max=gl.getParameter(gl.MAX_TEXTURE_SIZE);const tw=Math.min(2048,max),th=Math.min(4096,max);
+ const c=document.createElement('canvas');c.width=tw;c.height=th;paintCourse(c.getContext('2d'),tw,th,true);
+ if(groundTex)gl.deleteTexture(groundTex);groundTex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,groundTex);
+ gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,c);gl.generateMipmap(gl.TEXTURE_2D);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+ if(aniso)gl.texParameterf(gl.TEXTURE_2D,aniso.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(8,gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+ groundMesh=gPlane(0,0,W,H);
+}
+const I3=[1,0,0,0,1,0,0,0,1];
+// ball spin: each ball keeps an orientation matrix that turns as it rolls (and back-spins in flight)
+const BS={p:{B:[1,0,0,0,1,0,0,0,1],x:null,y:0,t:0},c:{B:[1,0,0,0,1,0,0,0,1],x:null,y:0,t:0}};
+function spinBall(k,x,z,h,r,now){const s=BS[k];
+ if(s.x!=null){const dx=x-s.x,dz=z-s.y,dist=Math.hypot(dx,dz);
+  if(dist>1e-5&&dist<6){let ax,az,ang;
+   if(h<=.06){ax=dz/dist;az=-dx/dist;ang=dist/r}
+   else{ax=-dz/dist;az=dx/dist;ang=Math.min(.4,Math.max(0,(now-s.t)/1000)*10)}
+   const c=Math.cos(ang),sn=Math.sin(ang),C=1-c,ay=0;
+   const R=[c+ax*ax*C,ax*ay*C-az*sn,ax*az*C+ay*sn, ay*ax*C+az*sn,c+ay*ay*C,ay*az*C-ax*sn, az*ax*C-ay*sn,az*ay*C+ax*sn,c+az*az*C],B=s.B,N=new Array(9);
+   for(let i=0;i<3;i++)for(let j=0;j<3;j++)N[i*3+j]=R[i*3]*B[j]+R[i*3+1]*B[3+j]+R[i*3+2]*B[6+j];
+   for(let i=0;i<3;i++){let l=Math.hypot(N[i*3],N[i*3+1],N[i*3+2])||1;N[i*3]/=l;N[i*3+1]/=l;N[i*3+2]/=l}
+   s.B=N}}
+ s.x=x;s.y=z;s.t=now;return s.B}
+function draw(m,mat,o={}){
+ gl.bindBuffer(gl.ARRAY_BUFFER,m.b);
+ gl.enableVertexAttribArray(A.p);gl.vertexAttribPointer(A.p,3,gl.FLOAT,false,32,0);
+ if(A.n>=0){gl.enableVertexAttribArray(A.n);gl.vertexAttribPointer(A.n,3,gl.FLOAT,false,32,12)}
+ if(A.uv>=0){gl.enableVertexAttribArray(A.uv);gl.vertexAttribPointer(A.uv,2,gl.FLOAT,false,32,24)}
+ gl.uniformMatrix4fv(U.M,false,mat);gl.uniform3fv(U.C,o.c||[1,1,1]);gl.uniform1f(U.useT,o.t?1:0);gl.uniform1f(U.spec,o.s||0);
+ const al=o.a==null?1:o.a;gl.uniform1f(U.alpha,al);gl.uniform1f(U.unlit,o.u?1:0);gl.uniform1f(U.metal,o.m?1:0);gl.uniform1f(U.ballm,o.b?1:0);if(o.b)gl.uniformMatrix3fv(U.brot,false,o.r||I3);
+ if(al<1){gl.enable(gl.BLEND);gl.depthMask(false)}
+ gl.drawArrays(gl.TRIANGLES,0,m.n);
+ if(al<1){gl.disable(gl.BLEND);gl.depthMask(true)}
+}
+const hex=h=>[parseInt(h.slice(1,3),16)/255,parseInt(h.slice(3,5),16)/255,parseInt(h.slice(5,7),16)/255];
+const COL={gold:hex('#d9b23c'),goldD:hex('#8a6a18'),inner:hex('#1a1408'),trunk:hex('#5a4128'),leaf1:hex('#21451d'),leaf2:hex('#2c5826'),leaf3:hex('#1a3a1a'),flag:hex('#e03535'),pole:hex('#f2f2f2'),ball:[1,1,1],shadow:[0,0,0],apron:hex('#365f2a'),fog:hex('#c7dfea')};
+
+// ================= game state =================
+let st,ball,prev,club,declared,used,goldMissed,strokes,shot,finished,heading,trail=[],WIN=null;
+const GNAMES=['Tiger','Rory','Jordan','Scottie','Jon','Brooks','Phil','Collin','Xander','Viktor','Justin','Bryson','Patrick','Tommy','Hideki','Ludvig','Nelly','Lydia','Annika','Seve'];let OPPNAME='Rory';
+function pickName(){let n;do{n=GNAMES[Math.floor(Math.random()*GNAMES.length)]}while(n===OPPNAME);OPPNAME=n}
+let celebA=null,who='p',P={},C={},lastHonour='p',pend2=null,FAST=false,epoch=0;
+function startHole(i){if(OPP&&CAR==null&&!MPM&&(i===roundStart||!OPPNAME))pickName();popQ.length=0;who='p';epoch++;pend2=null;
+ loadHole(i);newWind();if(COURSE.prac){OPP=null;pracWindApply()}buildGround();buildMini();
+ ball={x:TEE.x,y:TEE.y,h:0,vx:0,vy:0};prev={x:ball.x,y:ball.y};
+ parts=[];pillar=0;celebT=-1;WIN=null;celebA=null;$('banner').classList.remove('go');
+ st='aim';strokes=0;declared=null;used={gold:0,silver:0,plat:0};goldMissed=false;finished=false;shot=null;trail=[];
+ aimAtPin();pickClub();snapCam();ui();
+ $('holeinfo').textContent=`Hole ${i+1} of ${HOLES.length} · Par ${PAR} · ${LEN} yds`;
+ let msg=`Hole ${i+1}. Par ${PAR}, ${LEN} yards. Golden Ace ${Math.round(d2(TEE,ACE))} yards out.`;
+ if(SILV)msg+=' Silver Ace in the lake on the '+(SILV.x>TEE.x?'right':'left')+': declare it from anywhere on the hole. One attempt.';if(PLAT)msg+=' Platinum Ace left of the green: declare it from anywhere outside 100 yards.';
+ if(COURSE.prac){$('holeinfo').textContent=HO.nm+' · no score';toast(HO.prac==='putt'?'Putting green. Unlimited putts, no score.':'Driving range. Unlimited shots, any club.',2500)}else toast(msg,SILV||PLAT?5500:3200);
+ if(OPP){let h='p';if(MPM&&i===roundStart)h=MPHOST?'p':'c';else if(i>roundStart&&scores[i-1]!=null&&cpu[i-1]!=null)h=scores[i-1]<cpu[i-1]?'p':scores[i-1]>cpu[i-1]?'c':lastHonour;lastHonour=h;initC();
+  if(h==='c'){st='wait';ui();later(()=>{switchTo('c');cpuTurn()},1600)}}
+}
+// which declaration cards can be played right now (rules: Golden from the tee only; Silver/Platinum independent, one attempt each;
+// Platinum only while the ball is outside the 100-yard line)
+function avails(){const o=[];if(finished)return o;
+ if(strokes===0&&!used.gold)o.push('gold');
+ if(SILV&&!used.silver)o.push('silver');
+ if(PLAT&&!used.plat&&d2(ball,PLAT)>100)o.push('plat');
+ return o}
+function avail(){return avails()[0]||null}
+function aceOf(t){return ACES.find(a=>a.t===t)}
+function onTee(){return st!=='flight'&&strokes===0&&ball.x===TEE.x&&ball.y===TEE.y||(st==='aim'&&ball.x===TEE.x&&ball.y===TEE.y)}
+function aimAtPin(){heading=Math.atan2(PIN.y-ball.y,PIN.x-ball.x)}
+function lie(){return surface(ball.x,ball.y)}
+function pickClub(){
+ const l=lie(),d=d2(ball,PIN);
+ if(l==='green'){club='putter';return}
+ const ok=ORDER.filter(c=>c!=='putter'&&allowed(c,l));club=ok[0];
+ for(const c of ok)if(CLUBS[c].carry*lieMult(c,l)>=d*0.92)club=c;
+}
+function totalVsPar(){let t=0;scores.forEach((s,i)=>{if(s!=null)t+=s-HOLES[i].par});return t===0?'E':(t>0?'+'+t:''+t)}
+function ui(){
+ $('strokes').textContent=who==='p'?strokes:P.strokes;$('total').textContent=totalVsPar();
+ const l=lie(),dpin=d2(ball,PIN);let t=NAME[l]+' · '+(l==='green'?Math.max(1,Math.round(dpin*3))+' ft':Math.round(dpin)+' yds')+' to pin';
+ const av=avail();
+ if(av==='gold'&&!COURSE.prac)t+=' · '+Math.round(d2(ball,ACE))+' to Golden';
+ for(const A of[SILV,PLAT])if(A&&!used[A.t])t+=' · '+Math.round(d2(ball,A))+' to '+(A.t==='silver'?'Silver':'Platinum');
+ $('info').textContent=OPP?(who==='c'?OPPNAME+' · ':'You · ')+t:t;
+ document.querySelectorAll('.club').forEach(b=>{const c=b.dataset.c;b.classList.toggle('on',c===club);const ok=allowed(c,l);b.disabled=!ok;
+  b.querySelector('small').textContent=!ok&&l!=='green'?'not from '+(l==='sand'?'sand':'rough'):c==='putter'?'roll':CLUBS[c].carry});
+ const sel=document.querySelector('.club.on');if(sel)sel.scrollIntoView({inline:'nearest',block:'nearest'});
+ const cb=$('card');cb.classList.toggle('on',!!declared);cb.dataset.k=declared||av||'';
+ cb.disabled=!(declared||av)||club==='putter'||st!=='aim';
+ const avs=avails();
+ if(declared){const nx=avs[avs.indexOf(declared)+1];cb.innerHTML=KIND[declared].name+' ✓<small>'+PAYOFF[declared]+'</small>'+PN(declared)+'<small class="m">'+(nx?'Tap again for '+KIND[nx].name+(nx==='plat'?'<br>(outside 100 yds only)':''):'Tap to withdraw')+'</small>'}
+ else if(av)cb.innerHTML='Declare '+KIND[av].name+'<small>'+PAYOFF[av]+'</small>'+PN(av)+(avs.length>1?'<small class="m">Tap twice for '+KIND[avs[1]].name+(avs[2]?' · 3 times for '+KIND[avs[2]].name:'')+(avs.slice(1).includes('plat')?'<br>(Platinum: outside 100 yds)':'')+'</small>':'');
+ else{const sp=PLAT&&!used.plat?'plat':null;cb.dataset.k=sp||'';
+  if(sp==='plat')cb.innerHTML='Platinum Ace<small>🔒 Too close: inside 100 yds</small><small class="m">'+PAYOFF.plat+'</small>';
+  else cb.innerHTML='NO CARD<small>'+(strokes>0?'No cards left':'Tee shot only')+'</small>'}
+ if(who==='p')updPerf();
+ {const co=$('coach'),want=guideSeen&&coachHoles<2&&strokes===0&&!used.gold&&!declared&&st==='aim'&&!finished&&club!=='putter'&&!miniBig&&coachOff!==HI&&$('intro').classList.contains('hide');
+  cb.classList.toggle('coach',want);co.classList.toggle('hide',!want);
+  if(want&&!window._ct){window._ct=setTimeout(()=>{coachOff=HI;window._ct=0;ui()},4500)}
+  if(want){co.onclick=()=>{coachOff=HI;ui()};co.innerHTML='<u>×</u>Going for it? Tap <b>Declare Golden Ace</b> (bottom right), '+Math.round(d2(ball,ACE))+' yds away.<br>Land it = <b>instant hole-in-one</b>.';const r=cb.getBoundingClientRect(),pr=$('labels').getBoundingClientRect();co.style.bottom=(pr.bottom-r.top+150)+'px'}}
+ $('hint').textContent=club==='putter'?'Drag to aim · hold SWING and pull: the dotted line shows your putt':'Drag the screen to aim · use SWING to hit';
+ if(!guideSeen&&!window._gt&&$('intro').classList.contains('hide'))window._gt=setTimeout(()=>{guideSeen=1;try{localStorage.setItem('gag_guide','1')}catch(x){}ui()},6000);
+ $('guide').classList.toggle('on',!guideSeen&&st==='aim'&&!finished&&!drag&&!swing&&$('intro').classList.contains('hide'));$('hint').style.display=st==='aim'&&!drag&&!swing&&!guideSeen?'block':'none';$('swing').classList.toggle('off',st!=='aim'||finished);$('swing').style.display=finished?'none':'';$('mini').style.display=$('minihint').style.display=finished?'none':'';
+ if(finished)$('info').textContent=WIN?KIND[WIN.t].name:'Holed';
+}
+$('clubs').innerHTML=ORDER.map(c=>'<button class="club" data-c="'+c+'">'+CLUBS[c].n+'<small></small></button>').join('');
+document.querySelectorAll('.club').forEach(b=>b.onclick=()=>{if(st!=='aim'||b.disabled)return;club=b.dataset.c;if(club==='putter')declared=null;ui()});
+function setCardArt(k){const K=KIND[k],c=document.querySelector('.gcard');c.dataset.k=k;
+ c.querySelector('.g').textContent=K.card;$('cardhole').textContent=HI+1;c.querySelector('.t').innerHTML='DECLARES AN ATTEMPT<br>AT THE '+K.name.toUpperCase();
+ c.querySelectorAll('.t')[1].textContent=K.sub;c.querySelector('#x').nextSibling&&0;
+ const stops=c.querySelectorAll('#gg stop');const sets={gold:['#7a5a10','#f6dc84','#d4af37','#6b4e0c'],silver:['#5d636d','#f4f6fa','#b8bec8','#4a5059'],plat:['#5a5f75','#ffffff','#d9dcf0','#454a60']}[k];stops.forEach((s,i)=>s.setAttribute('stop-color',sets[i]))}
+$('card').onclick=()=>{if(st!=='aim'||club==='putter')return;
+ const avs=avails();let av;
+ if(declared){av=avs[avs.indexOf(declared)+1];if(!av){declared=null;toast('Declaration withdrawn. Card back in your hand.');aimAtPin();pickClub();ui();return}}
+ else av=avs[0];if(!av)return;declared=av;const A=aceOf(av);
+ setCardArt(av);$('decl').classList.remove('hide');heading=Math.atan2(A.y-ball.y,A.x-ball.x);
+ const d=d2(ball,A),l=lie();let best=null,bd=1e9;for(const c of ORDER)if(c!=='putter'&&allowed(c,l)){const dd=CLUBS[c].carry*lieMult(c,l)-d;if(dd>=0&&dd<bd){bd=dd;best=c}}
+ club=best||ORDER.find(c=>c!=='putter'&&allowed(c,l));ui()};
+$('decl').onclick=()=>{$('decl').classList.add('hide');toast(KIND[declared||'gold'].name+' declared. Aimed at the Ace. Swing when ready.')};
+function buzz(){}
+let AC=null;function audio(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}}
+function tone(f0,f1,dur,vol,type='sine',delay=0){if(!AC)return;try{const t=AC.currentTime+delay,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+dur)}catch(e){}}
+const RIMH=WALL*(1-ND)+.9,FLOORH=.75;let dropT=0,dropB=0;
+function clunk(v=1){buzz([40,50,40,50,120]);tone(170,55,.24,.55*v,'square');tone(90,45,.34,.6*v,'sine');tone(1250,880,.38,.11*v,'triangle',.005);tone(1870,1500,.3,.06*v,'sine',.012)}
+function plop(){buzz(25);tone(900,500,.05,.25,'triangle',.1);tone(320,110,.18,.35,'sine',.16)}
+function whack(p){buzz(club==='putter'?8:Math.round(12+p*20));if(club==='putter')tone(1400,700,.05,.15+.2*p,'triangle');else{tone(200,60,.12,.5*p+.1,'square');tone(2500,900,.05,.2,'triangle')}}
+const SHARE_URL='https://claude.ai/artifact/8iuzkVvucLgM2GmDTvbZCs';let SCORE_TXT='';
+function wireShare(){
+ document.querySelectorAll('#card2 [data-wa]').forEach(a=>a.href='https://wa.me/?text='+encodeURIComponent(SCORE_TXT+' '+SHARE_URL));
+ document.querySelectorAll('#card2 [data-share]').forEach(b=>b.onclick=async()=>{
+  try{if(navigator.share){await navigator.share({title:'Golden Ace Golf',text:SCORE_TXT,url:SHARE_URL});return}}catch(e){if(e&&e.name==='AbortError')return}
+  const all=SCORE_TXT+' '+SHARE_URL;
+  try{await navigator.clipboard.writeText(all);toast('Copied. Paste it into WhatsApp or a message.',3200);return}catch(e){}
+  try{const t=document.createElement('textarea');t.value=all;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();toast('Copied. Paste it into WhatsApp or a message.',3200)}catch(e){prompt('Copy this:',all)}})}
+let tt;function toast(m,ms=2200){if(OPP&&who==='c'&&m.indexOf(OPPNAME)!==0)m=OPPNAME+': '+m;const e=$('toast');e.textContent=m;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),ms)}
+
+// ================= input =================
+// screen drag = aim only (never shoots). SWING button = power + hit.
+let drag=null,swing=null;const MAXPULL=105;
+cv.addEventListener('pointerdown',e=>{if(st==='aim'&&coachOff!==HI){coachOff=HI;ui()}if(st!=='aim'||finished)return;cv.setPointerCapture(e.pointerId);drag={x0:e.clientX,h0:heading};ui()});
+cv.addEventListener('pointermove',e=>{if(!drag)return;const k=club==='putter'?.0009:.0018;heading=drag.h0+(e.clientX-drag.x0)*k});
+cv.addEventListener('pointerup',()=>{drag=null;ui()});
+cv.addEventListener('pointercancel',()=>{drag=null;ui()});
+const sw=$('swing'),knob=$('knob');
+let OPP=null;const cpu=[],cpuAce=[];
+const OPPS={rookie:{n:'Rookie',tag:'Easy',mu:1.25,sd:1.0,ga:.1,gs:.08,pe:.62,ce:.14,cf:.1,pa:3.8,pp:.22},club:{n:'Club',tag:'Medium',mu:.5,sd:.9,ga:.25,gs:.14,pe:.42,ce:.10,cf:.45,pa:2.6,pp:.16},pro:{n:'Pro',tag:'Hard',mu:-.05,sd:.8,ga:.2,gs:.26,pe:.32,ce:.08,cf:.6,pa:2,pp:.12},legend:{n:'Legend',tag:'Brutal',mu:-.4,sd:.75,ga:.3,gs:.38,pe:.18,ce:.045,cf:.85,pa:1.1,pp:.07}};
+function nrm(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+const lbl=(sc,par)=>sc===1?'Hole in one':({'-3':'Albatross','-2':'Eagle','-1':'Birdie','0':'Par','1':'Bogey','2':'Double bogey'}[sc-par]||(sc-par>0?'+'+(sc-par):''+(sc-par)));
+function cpuPlay(i){const h=HOLES[i],o=OPP,par=h.par;let msg='',ace=null,sc=null;
+ if(h.plat&&Math.random()<o.ga*.5){/* goes for the Platinum after a missed gold, below */}
+ const tries=[];if(Math.random()<o.ga)tries.push('gold');
+ if(h.silver&&Math.random()<o.ga*.6)tries.push('silver');
+ let goldMiss=false;
+ for(const t of tries){const p=t==='gold'?o.gs:o.gs*.45;if(Math.random()<p){ace=t;sc=t==='gold'?1:par-2;break}else if(t==='gold')goldMiss=true}
+ if(sc==null&&h.plat&&goldMiss&&Math.random()<.6){if(Math.random()<o.gs*.5){ace='plat';sc=0}}
+ if(sc==null){sc=Math.max(Math.max(2,par-2),Math.round(par+o.mu+nrm()*o.sd));msg=(tries.length?'Went for the '+(tries[0]==='gold'?'Golden':'Silver')+' Ace and missed. ':'')+lbl(sc,par)+' ('+sc+')'}
+ else msg=({gold:'Golden Ace!',silver:'Silver Ace!',plat:'Platinum Ace!'})[ace]+' Scores '+sc;
+ cpu[i]=sc;cpuAce[i]=ace;return msg}
+const cpuMsg=[];
+function vsTotals(){let y=0,c=0;scores.forEach((v,i)=>{if(v!=null&&cpu[i]!=null){y+=v-HOLES[i].par;c+=cpu[i]-HOLES[i].par}});return[y,c]}
+const sg=n=>n===0?'E':(n>0?'+'+n:''+n);
+let vsLast='';function vsHud(){const el=$('vsbar');if(!OPP){if(el.style.display!=='none')el.style.display='none';return}
+ const[y,c]=vsTotals(),h='<small>'+(finished?'VS '+OPP.n.toUpperCase():who==='c'?OPPNAME.toUpperCase()+' PLAYS':'YOUR SHOT')+'</small>You '+sg(y)+' · '+OPPNAME+' '+sg(c);if(h!==vsLast){vsLast=h;el.innerHTML=h}el.style.display='block'}
+function matchHTML(){const[y,c]=vsTotals(),d=c-y;return '<div class="vsres">'+(d>0?'YOU WIN by '+d+'!':d<0?OPPNAME+' wins by '+(-d):'All square')+'</div>'}
+
+// ================= career mode: the ladder =================
+const _D={pw:.6,ps:.5};
+const mix=(a,b,t)=>{const o={};new Set([...Object.keys(a),...Object.keys(b)]).forEach(k=>{const x=a[k]??_D[k],y=b[k]??_D[k];o[k]=typeof x==='number'?x+(y-x)*t:x});return o};
+const BOSS={mu:-1.2,sd:.5,ga:1,gs:.68,pe:.05,ce:.02,cf:1,pa:.5,pp:.03,pw:1,ps:1};
+const LAD=[OPPS.rookie,mix(OPPS.rookie,OPPS.club,.6),OPPS.club,mix(OPPS.club,OPPS.pro,.65),OPPS.pro,mix(OPPS.pro,OPPS.legend,.6),OPPS.legend,mix(OPPS.legend,BOSS,.45),mix(OPPS.legend,BOSS,.72),BOSS];
+const CAR_OPP=[
+ {n:'Gerry Holt',t:'Weekend golfer',c:0,wind:.6,fw:1.1,gr:1.1,sl:.8},
+ {n:'Nina Baxter',t:'Club champion',c:3,wind:.7,fw:1.05,gr:1.05,sl:.85},
+ {n:'Colin Reed',t:'County player',c:1,wind:.85,fw:1,gr:1,sl:.9},
+ {n:'Sofia Marin',t:'Rising amateur',c:4,wind:.9,fw:1,gr:1,sl:1},
+ {n:'Hugo Lindqvist',t:'Tour rookie',c:5,wind:1,fw:.97,gr:.97,sl:1},
+ {n:'Danny Okafor',t:'Tour winner',c:6,wind:1.05,fw:.95,gr:.95,sl:1.05},
+ {n:'Elena Vasquez',t:'Major contender',c:7,wind:1.1,fw:.93,gr:.92,sl:1.1},
+ {n:'Tomas Reyes',t:'Major champion',c:8,wind:1.15,fw:.9,gr:.9,sl:1.2},
+ {n:'Hiro Tanabe',t:'World top five',c:9,wind:1.2,fw:.88,gr:.88,sl:1.3},
+ {n:'Viktor Kane',t:'World No. 1',c:10,wind:1.25,fw:.85,gr:.85,sl:1.4}
+].map((r,i)=>(r.o=Object.assign({},LAD[i],{n:r.n,tag:r.t}),r));
+let careerSave={done:[]};try{careerSave=JSON.parse(localStorage.getItem('gag_career'))||{done:[]};if(!Array.isArray(careerSave.done))careerSave={done:[]}}catch(e){careerSave={done:[]}}
+const saveCar=()=>{try{localStorage.setItem('gag_career',JSON.stringify(careerSave))}catch(e){}};
+const carStars=m=>m>=6?3:m>=3?2:1;
+function carUnlocked(i){return i<3||CAR_OPP.some((r,j)=>r.c===i&&careerSave.done[j]!=null)}
+
+function setOpp(k){OPP=(k&&typeof k==='object')?k:(OPPS[k]||null);cpu.length=0;cpuAce.length=0;cpuMsg.length=0;scores.length=0;aceLog.length=0;cpu.length=0;cpuAce.length=0;cpuMsg.length=0;roundStart=0;perfLost=false;
+ document.querySelectorAll('#opps button').forEach(b=>b.classList.toggle('on',b.dataset.o===((typeof k==='string'&&k)||'none')))}
+
+// ================= turn-based vs computer =================
+// The CPU has its own (orange) ball. Whoever is furthest from the hole plays next. Player state lives in the globals
+// while it's the player's turn; the CPU's lives in C. switchTo() swaps them.
+const CPUCOL=[1,.55,.12];
+function sv(o){o.ball=ball;o.prev=prev;o.club=club;o.declared=declared;o.used=used;o.goldMissed=goldMissed;o.strokes=strokes;o.shot=shot;o.finished=finished;o.heading=heading;o.trail=trail;o.st=st;o.WIN=WIN}
+function ld(o){ball=o.ball;prev=o.prev;club=o.club;declared=o.declared;used=o.used;goldMissed=o.goldMissed;strokes=o.strokes;shot=o.shot;finished=o.finished;heading=o.heading;trail=o.trail;st=o.st;WIN=o.WIN}
+function switchTo(w){if(w===who)return;sv(who==='p'?P:C);who=w;ld(w==='p'?P:C)}
+const oth=()=>who==='p'?C:P;
+function later(fn,ms){const e=epoch,f=()=>{if(e===epoch)fn()};if(FAST)f();else setTimeout(f,ms)}
+function initC(){C={hole:HI,ball:{x:TEE.x,y:TEE.y,h:0,vx:0,vy:0},prev:{x:TEE.x,y:TEE.y},club:'driver',declared:null,used:{gold:0,silver:0,plat:0},goldMissed:false,strokes:0,shot:null,finished:false,heading:Math.atan2(PIN.y-TEE.y,PIN.x-TEE.x),trail:[],st:'cpu',WIN:null,
+ want:{gold:Math.random()<OPP.ga,silver:!!SILV&&Math.random()<OPP.ga*.6,plat:!!PLAT&&Math.random()<(OPP.pw??.6)},tried:[]}}
+function nextActor(){
+ const pf=who==='p'?finished:P.finished,cf=who==='c'?finished:C.finished;
+ if(pf&&cf)return'done';if(pf)return'c';if(cf)return'p';
+ const pb=who==='p'?ball:P.ball,cb=who==='c'?ball:C.ball,dp=d2(pb,PIN),dc=d2(cb,PIN);
+ if(Math.abs(dp-dc)<.5){const bothTee=pb.x===TEE.x&&pb.y===TEE.y&&cb.x===TEE.x&&cb.y===TEE.y;return bothTee?lastHonour:(who==='p'?'c':'p')}
+ return dp>dc?'p':'c'}
+function resumePlayer(msg){st='aim';trail=[];aimAtPin();pickClub();ui();if(msg&&!FAST){const d=d2(ball,PIN);later(()=>toast('Your shot · '+(lie()==='green'?Math.max(1,Math.round(d*3))+' ft':Math.round(d)+' yds')+' to the pin',1500),250)}}
+function turnEnd(){
+ const nx=nextActor();
+ if(nx==='done'){
+  if(!pend2)return;
+  if(who!=='p')switchTo('p');
+  const a=pend2.a,rem=Math.max(300,a[4]-(performance.now()-pend2.t));pend2=null;endHoleReal(a[0],a[1],a[2],a[3],rem);return}
+ const was=who;if(nx!==who)switchTo(nx);
+ if(who==='p')resumePlayer(was==='c');else cpuTurn()}
+function cpuClub(D,l,full){let best=null,mx=null;
+ for(const c of ORDER){if(c==='putter'||!allowed(c,l))continue;const r=CLUBS[c].carry*lieMult(c,l);if(!mx||r>mx.r)mx={c,r};if(r>=D*(full?1:.93)&&(!best||r<best.r))best={c,r}}
+ return best||mx}
+function cpuSolve(S,T,cf){const vx=T.x-S.x,vy=T.y-S.y;let carry=Math.hypot(vx,vy),ax=vx,ay=vy;
+ for(let i=0;i<6;i++){const wk=NOISE?.0045*carry*WIND.s*cf:0;ax=vx-Math.cos(WIND.a)*wk;ay=vy-Math.sin(WIND.a)*wk;carry=Math.hypot(ax,ay)}
+ return{ang:Math.atan2(ay,ax),carry}}
+function cpuTarget(){const l=lie(),S={x:ball.x,y:ball.y};let mx=0;
+ for(const c of ORDER)if(c!=='putter'&&allowed(c,l))mx=Math.max(mx,CLUBS[c].carry*lieMult(c,l));
+ const d=d2(S,PIN);if(d<=mx*1.02)return{x:PIN.x,y:PIN.y};
+ const path=[...FW.map(q=>({x:q[0],y:q[1]})),{x:PIN.x,y:PIN.y}];let best=null;
+ for(let k=0;k<path.length-1;k++){const a=path[k],b=path[k+1],n=Math.max(1,Math.ceil(d2(a,b)/5));
+  for(let j=0;j<=n;j++){const q={x:a.x+(b.x-a.x)*j/n,y:a.y+(b.y-a.y)*j/n},dq=d2(S,q),dp=d2(q,PIN);
+   if(dq>mx*.9||dq<15||dp>=d-8)continue;
+   let ok=true;for(let u=1;u<=8;u++){const sf=surface(S.x+(q.x-S.x)*u/8,S.y+(q.y-S.y)*u/8);if(sf==='water'||sf==='ob'){ok=false;break}}
+   if(ok&&(!best||dp<best.dp))best={x:q.x,y:q.y,dp}}}
+ if(best)return best;const k=mx*.9/d;return{x:S.x+(PIN.x-S.x)*k,y:S.y+(PIN.y-S.y)*k}}
+// one full shot at target T. exact = ace attempt (aimed to land right on T, wind fully allowed for, no random error)
+function cpuFull(T,exact){const o=OPP,l=lie(),S={x:ball.x,y:ball.y},D=d2(S,T)||1,pk=cpuClub(D,l,exact),c=pk.c,r=pk.r;
+ let carry=D;
+ if(!exact){const sfT=surface(T.x,T.y),rf=sfT==='green'?.7:sfT==='rough'?.5:sfT==='deep'?.15:sfT==='sand'?0:1,dec=DECEL[sfT]||6;
+  for(let i=0;i<4;i++){const p=Math.min(1,carry/r),rv=CLUBS[c].roll*(.6+.4*p)*rf;carry=Math.max(D*.3,D-rv*rv/(2*dec))}}
+ carry=Math.min(carry,r);
+ const LP={x:S.x+(T.x-S.x)/D*carry,y:S.y+(T.y-S.y)/D*carry},sol=cpuSolve(S,LP,exact?1:o.cf);
+ const cc=Math.min(sol.carry,r),p=cc/r;let ang=sol.ang,cf=cc;
+ if(!exact){const m=LIE[l]||LIE.rough,sc=1+(m.d-1)*.5,pe=Math.max(-1,Math.min(1,nrm()*o.pe*sc));ang+=pe*14*Math.PI/180;cf=cc*(1-.07*Math.abs(pe))*(1+nrm()*o.ce*sc)}
+ return{club:c,heading:sol.ang,a:{ux:Math.cos(ang),uy:Math.sin(ang),p,fixAng:ang,fixCarry:cf}}}
+function cpuPutt(){const o=OPP,d=d2(ball,PIN),a0=Math.atan2(PIN.y-ball.y,PIN.x-ball.x),h0=heading,p0=Math.max(.02,d/30);let best=null;
+ for(let off=-9;off<=9;off++){heading=a0+off*Math.PI/180;
+  for(let f=.9;f<=1.6;f+=.05){const p=Math.min(1,p0*f+.012),path=puttPath(p),e=path[path.length-1],
+   cost=e.holed?Math.abs(off)*.04+Math.abs(f-1.2)*.6:20+Math.hypot(e.x-PIN.x,e.y-PIN.y);
+   if(!best||cost<best.cost)best={cost,off,p}}}
+ heading=h0;
+ const ang=a0+best.off*Math.PI/180+nrm()*o.pa*Math.PI/180,p=Math.max(.02,Math.min(1,best.p*(1+nrm()*o.pp)));
+ return{club:'putter',heading:ang,a:{ux:Math.cos(ang),uy:Math.sin(ang),p}}}
+function cpuPlan(){
+ if(lie()==='green')return cpuPutt();
+ const o=OPP;let at=null;
+ if(strokes===0&&!used.gold&&C.want.gold)at='gold';
+ else if(SILV&&!used.silver&&C.want.silver)at='silver';
+ else if(PLAT&&!used.plat&&C.want.plat&&goldMissed&&d2(ball,PLAT)>100)at='plat';
+ if(at){const A=aceOf(at),pAce=at==='gold'?o.gs:at==='silver'?o.gs*.45:o.gs*(o.ps??.5),ok=Math.random()<pAce,a=Math.random()*Math.PI*2;
+  const r=ok?Math.random()*A.r*.5:A.r+1.8+Math.random()*(at==='silver'?7:11);
+  const pl=cpuFull({x:A.x+Math.cos(a)*r,y:A.y+Math.sin(a)*r},true);
+  pl.dec=at;pl.A=A;pl.ok=ok;C.tried.push(at);return pl}
+ return cpuFull(cpuTarget(),false)}
+function cpuTurn(){
+ st='cpu';
+ if(MPM){MPWAIT=true;ui();mpPump();if(MPWAIT&&!FAST)toast('Waiting for '+OPPNAME+'…',1500);return}
+ if(strokes>=9){const sc=Math.max(strokes+1,PAR+3);cpuFinish(sc,null,'Picks up ('+sc+')');return}
+ const pl=cpuPlan();club=pl.club;heading=pl.heading;declared=pl.dec||null;ui();
+ if(pl.dec)popBig(OPPNAME+' declares the '+KIND[pl.dec].name,'','linear-gradient(#fff3a0,#ffc21f 45%,#ff8a00)',1700);
+ else{const d=d2(ball,PIN);later(()=>toast(OPPNAME+' to play · '+(lie()==='green'?Math.max(1,Math.round(d*3))+' ft':Math.round(d)+' yds')+' to the pin',1500),300)}
+ later(()=>cpuFire(pl),pl.dec?2200:1800)}
+function cpuFire(pl){whack(pl.a.p);hit(pl.a);if(pl.ok&&shot){shot.event='in';shot.ace=pl.A;shot.end=1}}
+function cpuSettled(){trail=[];const l=lie(),d=Math.round(d2(prev,ball));if(window.__LOG)window.__LOG.push([HI,strokes,shot&&shot.declared||'',l,Math.round(d2(ball,PIN)),shot&&shot.event||'']);
+ if(PLAT&&!used.plat&&d2(ball,PLAT)<=100)used.plat=1;
+ if(shot&&shot.declared&&!shot.done)toast('Missed the '+KIND[shot.declared].name+'.',1800);
+ else if(!FAST)toast(d+' yds · '+NAME[l].toLowerCase()+' · '+(l==='green'?Math.max(1,Math.round(d2(ball,PIN)*3))+' ft':Math.round(d2(ball,PIN))+' yds')+' to the pin',2200);
+ st='wait';later(turnEnd,1500)}
+function cpuFinish(sc,ace,msg,dl=1500){cpu[HI]=sc;cpuAce[HI]=ace;
+ cpuMsg[HI]=(C.tried.length&&!ace?'Went for the '+C.tried.map(t=>KIND[t].name.replace(' Ace','')).join(' and ')+' Ace and missed. ':'')+msg;
+ finished=true;st='cpuDone';later(turnEnd,dl)}
+function cpuHoled(){const sc=strokes;if(!FAST)toast('Holes out in '+sc+' · '+lbl(sc,PAR),1800);cpuFinish(sc,null,lbl(sc,PAR)+' ('+sc+')')}
+function cpuAceWin(A){shot.done=true;const sc=A.t==='gold'?1:A.t==='silver'?PAR-2:0;
+ popBig(OPPNAME+' hits the '+KIND[A.t].name+'!','Scores '+sc,'linear-gradient(#fff3a0,#ffc21f 45%,#ff8a00)',2200);celebA=A;burst(A.x,ACE_H+.6,A.y,110,12,1.4);
+ cpuFinish(sc,A.t,KIND[A.t].name+'! Scores '+sc,2600)}
+let WIND={a:0,s:0},pend=null;
+function newWind(){const mx=(COURSE.windMax||10)*(CAR!=null?CAR_OPP[CAR].wind:1);{const R=MPM?mpRng():Math.random;WIND={a:R()*Math.PI*2,s:Math.round(mx*Math.pow(R(),.85))}};$('wt').textContent=WIND.s<1?'Calm':WIND.s+' mph'}
+function pendTick(){if(!pend)return;const n=performance.now(),dt=Math.min(.05,(n-pend.tl)/1000);pend.tl=n;
+ if(n-pend.t0>250)pend.ph+=dt*pend.sp*.8*(1+.1*swingPower());
+ pend.e=-Math.cos(2*Math.PI*pend.ph);$('pend').lastChild.lastChild.style.left=(50+pend.e*48)+'%';requestAnimationFrame(pendTick)}
+function beginPend(){if(club==='putter')return;const m=LIE[lie()]||LIE.rough,n=performance.now();pend={t0:n,tl:n,ph:Math.random()<.5?0:.5,e:-1,sp:(1+(m.d-1)*.4)*(.88+Math.random()*.24)};$('pend').style.display='block';requestAnimationFrame(pendTick)}
+function pendErr(){if(!pend)return 0;const Z=.025,e=pend.e;return Math.max(0,(Math.abs(e)-Z)/(1-Z))*Math.sign(e)}
+function endPend(){pend=null;$('pend').style.display='none'}
+function swingPower(){return swing?Math.max(0,Math.min(1,(swing.y-swing.y0)/MAXPULL)):0}
+function showPower(p){const pw=$('pw');pw.style.display=swing?'block':'none';pw.firstElementChild.style.width='calc('+(p*100)+'% - 4px)';
+ pw.firstElementChild.style.background=p>.92&&club!=='putter'?'#e2763a':'';
+ pw.lastElementChild.textContent=p<.05?'Pull down for power · slide up to cancel':'Power '+Math.round(p*100)+'%'+(club!=='putter'&&p>.92?' (overswing)':'')}
+sw.addEventListener('pointerdown',e=>{guideSeen=1;try{localStorage.setItem('gag_guide','1')}catch(x){}if(st==='aim'&&coachOff!==HI){coachOff=HI;ui()}if(st!=='aim'||finished)return;audio();e.stopPropagation();sw.setPointerCapture(e.pointerId);swing={y0:e.clientY,y:e.clientY,hist:[]};knob.style.display='block';showPower(0);beginPend();ui()});
+sw.addEventListener('pointermove',e=>{if(!swing)return;swing.y=e.clientY;const p=swingPower();swing.hist.push([performance.now(),p]);knob.style.transform='translateY('+(p*60)+'px)';showPower(p)});
+function endSwing(fire){if(!swing)return;const now=performance.now();
+ // use the steadiest power from just before release, so a flick as the finger lifts doesn't change the shot
+ let p=swingPower();const recent=swing.hist.filter(h=>now-h[0]<160);if(recent.length)p=Math.max(...recent.map(h=>h[1]));swing=null;knob.style.display='none';knob.style.transform='';showPower(0);
+ const err=pendErr();endPend();
+ if(fire&&p>=0.05){whack(p);hit({ux:Math.cos(heading),uy:Math.sin(heading),p,err});if(club!=='putter'){if(Math.abs(err)<.001)toast('Perfect strike!',1100);else if(Math.abs(err)>.4)toast(err<0?'Pulled left':'Pushed right',1100)}}else if(fire)toast('Swing cancelled.',1000);ui()}
+sw.addEventListener('pointerup',()=>endSwing(true));
+sw.addEventListener('pointercancel',()=>endSwing(false));
+function gauss(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)*NOISE}
+let NOISE=1;
+
+// ================= shots & physics =================
+// fastest a ball can be going and still drop: more forgiving through the middle, tighter at the edge
+const sinkSpeed=d=>4.0*(1-.25*d/CUP_R);
+// predicted putt path for the line guide: same physics as the real roll, minus the random wobble
+function puttPath(p){const sp0=Math.sqrt(2*DECEL.green*30*p)*(lie()==='green'?1:.8),dt=1/60,a=heading;
+ let x=ball.x,y=ball.y,vx=Math.cos(a)*sp0,vy=Math.sin(a)*sp0,acc=0,out=[{x,y}],holed=false;
+ for(let i=0;i<1500;i++){const sp=Math.hypot(vx,vy),sf=surface(x,y);if(sf==='water'||sf==='ob')break;
+  const dp=Math.hypot(PIN.x-x,PIN.y-y);if(dp<CUP_R&&sp<sinkSpeed(dp)){holed=true;out.push({x:PIN.x,y:PIN.y});break}
+  if(dp<0.5&&sp<1.4){vx+=(PIN.x-x)/dp*1.3*dt;vy+=(PIN.y-y)/dp*1.3*dt}
+  if(sf==='green'){vx+=SLOPE.x*dt;vy+=SLOPE.y*dt}
+  const ns=sp-(DECEL[sf]||16)*dt;if(ns<=.12)break;vx*=ns/sp;vy*=ns/sp;const nx=x+vx*dt,ny=y+vy*dt;acc+=Math.hypot(nx-x,ny-y);x=nx;y=ny;
+  if(acc>=.6){acc=0;out.push({x,y})}}
+ out.push({x,y,end:1,holed});return out}
+function hit(a){
+ if(MPM)MPR=seeded(MPSEED*131+HI*17+strokes+1);else MPR=Math.random;
+ ball.vh=0;ball.lip=0;prev={x:ball.x,y:ball.y};strokes++;trail=[];
+ const l=lie(),C=CLUBS[club];
+ if(club==='putter'){declared=null;
+  let ang=Math.atan2(a.uy,a.ux)+gauss()*1.4*Math.PI/180;
+  // putter power is linear in distance: 10% ≈ 3 yards (9 ft) on a flat green
+  let sp=Math.sqrt(2*DECEL.green*30*a.p)*(l==='green'?1:.8)*(1+gauss()*.05);if(a.fixPutAng!=null){ang=a.fixPutAng;sp=a.fixPutSp}
+  if(MPM&&who==='p')mpSend({t:'shot',hole:HI,n:strokes,club,hd:heading,p:a.p,pa:ang,ps:sp});
+  ball.vx=Math.cos(ang)*sp;ball.vy=Math.sin(ang)*sp;st='roll';shot={declared:false,putt:true};ui();return}
+ const m=LIE[l]||LIE.rough,lm=lieMult(club,l),over=a.p>0.92?1.6:1;
+ const pe=a.err||0;
+ let ang=Math.atan2(a.uy,a.ux)+pe*14*Math.PI/180+gauss()*C.disp*m.d*over*.1*Math.PI/180;
+ let carry=C.carry*a.p*lm*(1-.07*Math.abs(pe))*(1+gauss()*C.err*over*.4);
+ if(a.fixAng!=null){ang=a.fixAng;carry=a.fixCarry}
+ if(MPM&&who==='p')mpSend({t:'shot',hole:HI,n:strokes,club,hd:heading,p:a.p,dec:declared,fa:ang,fc:carry});
+ const ux=Math.cos(ang),uy=Math.sin(ang),S={x:ball.x,y:ball.y},wk=NOISE?.0045*carry*WIND.s:0,wd={x:Math.cos(WIND.a)*wk,y:Math.sin(WIND.a)*wk},L={x:S.x+ux*carry+wd.x,y:S.y+uy*carry+wd.y};
+ shot={S,ux,uy,wd,carry,apex:C.apex*(0.55+0.45*a.p),t:0,dur:1.3+carry/95,roll:C.roll*(0.6+0.4*a.p),declared,end:1,event:null,ace:null};
+ // which Ace (if any) does this flight interact with? earliest wall hit wins; otherwise landing inside one
+ let wallT=1e9,wallA=null,inA=null;
+ for(const A of ACES){
+  if(d2(L,A)<=A.r)inA=A;
+  for(let k=1;k<=200;k++){const tt=k/200,px=S.x+ux*carry*tt+wd.x*tt*tt,py=S.y+uy*carry*tt+wd.y*tt*tt;
+   if(Math.hypot(px-A.x,py-A.y)<A.r){if(tt<1&&tt<wallT&&4*shot.apex*tt*(1-tt)<A.h){wallT=tt;wallA=A}break}}}
+ if(wallA&&(!inA||inA!==wallA)){shot.event='wall';shot.end=wallT;shot.ace=wallA}
+ else if(inA){shot.event='in';shot.ace=inA}
+ if(who==='p'&&strokes===1&&coachHoles<2){if(declared==='gold')coachHoles=2;else{coachHoles++;if(coachHoles<2)setTimeout(()=>toast('No Ace declared that time. On the next tee, tap GOLD before you hit to go for a hole-in-one.',4200),1800)}}
+ if(declared){used[declared]=1;if(declared==='gold')goldMissed=true}
+ declared=null;st='flight';ui();
+}
+function penalty(msg){strokes++;if(window.__LOG&&who==='c')window.__LOG.push([HI,strokes,shot&&shot.declared||'','PEN '+msg,0,'']);toast(msg+' +1 penalty stroke.');ball.x=prev.x;ball.y=prev.y;ball.vx=ball.vy=0;ball.h=0;st='wait';if(OPP){later(turnEnd,1300);return}setTimeout(()=>{st='aim';aimAtPin();pickClub();ui()},900)}
+const popQ=[];let popBusy=false;
+function popBig(t,sub,col,ms=1900){popQ.push([t,sub,col,ms]);if(!popBusy)popNext()}
+function popNext(){const q=popQ.shift();if(!q){popBusy=false;return}popBusy=true;const el=$('pop');el.classList.remove('on');
+ el.firstChild.textContent=q[0];el.firstChild.dataset.t=q[0];if(q[2])el.firstChild.style.setProperty('--g',q[2]);else el.firstChild.style.removeProperty('--g');el.lastChild.textContent=q[1]||'';el.lastChild.style.display=q[1]?'inline-block':'none';
+ void el.offsetWidth;el.classList.add('on');setTimeout(()=>{el.style.transition='opacity .3s';el.style.opacity=0;setTimeout(()=>{el.classList.remove('on');el.style.transition='';el.style.opacity='';popNext()},320)},q[3])}
+function showLie(){if(shot&&shot.putt)return;const l=lie();const M={rough:['In the rough','linear-gradient(#fff3a0,#ffc21f 45%,#ff8a00)'],deep:['Thick rough','linear-gradient(#ffd9c4,#ff7a4d 48%,#d12a1c)'],sand:['In the bunker','linear-gradient(#fff8d6,#f5dc8c 45%,#dba63c)'],green:['On the green','linear-gradient(#eaffd4,#86e27c 48%,#2f9d3a)']}[l];
+ if(M)popBig(M[0],'',M[1],1700)}
+let distT=0;
+function showDist(){if(!prev||!shot)return;const tot=d2(prev,ball),el=$('dist');
+ if(shot.putt){const ft=Math.round(tot*3);el.firstChild.innerHTML=ft+'<small>ft</small>';el.lastChild.textContent='Putt'}
+ else{if(tot<1)return;const car=Math.min(shot.carry||0,tot);el.firstChild.innerHTML=Math.round(tot)+'<small>yds</small>';el.lastChild.textContent='Carry '+Math.round(car)+' · Roll '+Math.max(0,Math.round(tot-car))}
+ el.classList.add('on');clearTimeout(distT);distT=setTimeout(()=>el.classList.remove('on'),3200)}
+function settle(){
+ const s=surface(ball.x,ball.y);
+ if(s==='water'){penalty('In the water.');return}
+ if(s==='ob'){penalty('Out of bounds.');return}
+ if(who==='c'){cpuSettled();return}
+ showDist();showLie();
+ if(shot&&shot.declared&&!shot.done){const nxt='';toast(KIND[shot.declared].name+' missed. Card gone. Play on.'+nxt,3000)}
+ if(PLAT&&!used.plat&&d2(ball,PLAT)<=100){used.plat=1;toast('Inside the 100-yard line. Platinum chance gone.',2600)}
+ if(OPP){trail=[];st='wait';later(turnEnd,900);return}
+ st='aim';trail=[];aimAtPin();pickClub();ui();
+}
+function endHoleReal(score,title,sub,text,delay=1600){
+ st='done';finished=true;scores[HI]=score;if(OPP&&cpu[HI]==null)cpuMsg[HI]=cpuPlay(HI);ui();
+ setTimeout(()=>{
+  $('endT').textContent=title;$('sub').textContent=sub;{const[y,c]=vsTotals();$('vs').style.display=OPP?'block':'none';if(OPP)$('vs').innerHTML='<b>'+OPPNAME+':</b> '+cpuMsg[HI]+'<br>Match: You '+sg(y)+' · '+OPPNAME+' '+sg(c)}$('big').textContent=score;$('endP').textContent=text;
+  const last=HI===HOLES.length-1;
+  if(last&&CAR!=null){carEnd()}else if(last){let tp=0,ts=0;$('card2').innerHTML='<table class="sc"><tr><th>HOLE</th><th>PAR</th><th>YOU</th>'+(OPP?'<th>'+OPPNAME.toUpperCase()+'</th>':'')+'</tr>'+HOLES.map((h,i)=>{if(scores[i]!=null){tp+=h.par;ts+=scores[i]}return`<tr><td>${i+1}</td><td>${h.par}</td><td class="${aceLog[i]?'ace':''}">${scores[i]??'–'}${aceLog[i]?' ★':''}</td>${OPP?`<td class="${cpuAce[i]?'ace':''}">${cpu[i]??'–'}${cpuAce[i]?' ★':''}</td>`:''}</tr>`}).join('')+`<tr><th>TOTAL</th><th>${tp}</th><th>${ts} (${totalVsPar()})</th>${OPP?'<th>'+sg(vsTotals()[1])+'</th>':''}</tr></table>`+(roundStart===0?(()=>{let pb=null;try{pb=+localStorage.getItem('gag_pb')||null;if(pb==null||ts<pb){localStorage.setItem('gag_pb',ts)}}catch(e){}const nb=pb==null||ts<pb;return '<div class="pbline">'+(ts===PERFECT?'🏆 PERFECT ROUND! You shot '+PERFECT+'.':'You shot '+ts+'. The perfect round is '+PERFECT+'.')+'<br>'+(nb?'New personal best!':'Personal best: '+pb)+'</div>'})():'<div class="pbline">Practice round. Start at hole 1 to chase the perfect '+PERFECT+'.</div>');$('next').textContent='Play again';if(OPP)$('card2').insertAdjacentHTML('afterbegin',matchHTML());
+   if(roundStart===0){const names={gold:'Golden',silver:'Silver',plat:'Platinum'},cnt={};aceLog.forEach(a=>{if(a)cnt[a]=(cnt[a]||0)+1});const aces=Object.keys(cnt).map(k=>cnt[k]+' '+names[k]).join(', ');
+    SCORE_TXT=OPP?(vsTotals()[1]-vsTotals()[0]>0?'I beat '+OPPNAME+' ('+OPP.n+' level) by '+(vsTotals()[1]-vsTotals()[0])+' on Golden Ace Golf (I shot '+ts+'). Can you?':OPPNAME+' ('+OPP.n+' level) got me on Golden Ace Golf. Can you beat them?'):ts===PERFECT?'I shot the PERFECT ROUND ('+ts+') on Golden Ace Golf! Can you match me?':'I shot '+ts+' ('+totalVsPar()+') on Golden Ace Golf'+(aces?' with '+aces+' Ace'+(Object.values(cnt).reduce((a,b)=>a+b,0)>1?'s':''):'')+'. The perfect round is '+PERFECT+'. Can you beat me?';
+    $('card2').insertAdjacentHTML('beforeend','<div class="sharerow"><button class="ghost" data-share>Share my score</button><a class="wa" target="_blank" rel="noopener" data-wa>WhatsApp</a></div>');wireShare()}}
+  else{$('card2').innerHTML='';$('next').textContent='Next hole'}
+  $('end').querySelector('.box').classList.toggle('acebox',!!WIN);
+  $('end').classList.remove('hide');$('banner').classList.remove('go')},delay);
+}
+function endHole(score,title,sub,text,delay=1600){
+ if(!OPP||C.finished){endHoleReal(score,title,sub,text,delay);return}
+ st='done';finished=true;scores[HI]=score;ui();
+ pend2={a:[score,title,sub,text,delay],t:performance.now()};
+ later(()=>{$('banner').classList.remove('go');switchTo('c');cpuTurn()},WIN?4600:1400);
+}
+let sinkT=0,sinkFrom=null;
+function sink(){st='sink';sinkT=0;sinkFrom={x:ball.x,y:ball.y};ball.vx=ball.vy=0;plop()}
+let pracWind=false;
+function pracReset(){const h=HO.prac;if(h==='putt'){const a=Math.random()*Math.PI*2,r=3+Math.random()*9;ball={x:PIN.x+Math.cos(a)*r*.9,y:PIN.y+Math.sin(a)*r*.7+4,h:0,vx:0,vy:0}}else ball={x:TEE.x,y:TEE.y,h:0,vx:0,vy:0};
+ prev={x:ball.x,y:ball.y};strokes=0;finished=false;shot=null;trail=[];st='aim';declared=null;aimAtPin();pickClub();ui();snapCam()}
+function pracWindApply(){newWind();if(!pracWind){WIND.s=0;$('wt').textContent='Calm'}$('pr3').textContent='Wind: '+(pracWind?'on':'off')}
+$('pr1').onclick=()=>pracReset();
+$('pr2').onclick=()=>{startHole(HI?0:1);$('pr2').textContent=HI?'Driving range':'Putting green'};
+$('pr3').onclick=()=>{pracWind=!pracWind;pracWindApply()};
+$('pr4').onclick=()=>location.reload();
+function holed(){if(who==='c'){cpuHoled();return}if(COURSE.prac){toast('Holed! '+(strokes===1?'In one.':strokes+' putts.'),1200);setTimeout(pracReset,900);return}const diff=strokes-PAR,names={'-3':'Albatross','-2':'Eagle','-1':'Birdie','0':'Par','1':'Bogey','2':'Double bogey'};
+ const n=strokes===1?'Hole in one':(names[diff]||'+'+diff);
+ endHole(strokes,n,'HOLE SCORE','You took '+strokes+' shot'+(strokes>1?'s':'')+(goldMissed?' after missing the Golden Ace.':'.'))}
+const aceLog=[];
+function aceWin(A){if(who==='c'){cpuAceWin(A);return}shot.done=true;WIN=A;const K=KIND[A.t];
+ const score=A.t==='gold'?1:A.t==='silver'?PAR-2:0;aceLog[HI]=A.t;celebrate(A,score);
+ const txt={gold:'Declared from the tee and landed in the Golden Ace. The hole is over and you score 1.',
+  silver:'Declared and landed in the Silver Ace in the water. Instant eagle: you score '+(PAR-2)+', however many shots you had taken.',
+  plat:'Declared from outside 100 yards and landed in the Platinum Ace. The hole scores zero.'}[A.t];
+ endHole(score,K.name,K.sub,txt,5200)}
+// ---- Golden Ace celebration ----
+let parts=[],pillar=0,celebT=-1;
+function burst(x,y,z,n,speed,up){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,e=Math.random()*Math.PI/2.2,v=speed*(.5+Math.random()*.7);
+ const pal=KIND[celebA?celebA.t:WIN?WIN.t:'gold'].pal;
+ parts.push({x,y,z,vx:Math.cos(a)*Math.cos(e)*v,vy:Math.sin(e)*v*up+(up>1?0:2),vz:Math.sin(a)*Math.cos(e)*v,life:2.2+Math.random()*1.6,c:pal[i%5],r:Math.random()*6,s:.12+Math.random()*.12})}}
+function celebrate(A,score){
+ celebT=0;pillar=1;celebA=A;burst(A.x,ACE_H+.6,A.y,220,14,1.6);
+ const K=KIND[A.t];document.querySelector('#banner .b1').textContent=K.name.toUpperCase();document.querySelector('#banner .b2').textContent=K.sub;$('banner').dataset.k=A.t;
+ $('flash').classList.remove('go');void $('flash').offsetWidth;$('flash').classList.add('go');
+ const under=PAR-score,words=['level','one','two','three','four','five'];$('b3').textContent='Hole '+(HI+1)+' · Score '+score+' · '+words[under]+' under par';
+ $('banner').classList.add('go');
+ try{navigator.vibrate&&navigator.vibrate([80,60,160])}catch(e){}
+ fanfare();
+}
+function fanfare(){buzz([60,70,60,70,60,70,220]);if(!AC)return;
+ [[523,0],[659,.14],[784,.28],[1047,.42],[784,.62],[1047,.76]].forEach(([f,d],i)=>{tone(f,f*1.001,i>3?.9:.3,.22,'triangle',d);tone(f*2,f*2.001,i>3?.6:.2,.06,'sine',d)});
+ for(let i=0;i<14;i++)tone(2000+Math.random()*2500,1500,.25,.04,'sine',.8+i*.09);
+ try{const len=3,b=AC.createBuffer(1,AC.sampleRate*len,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++){const t=i/AC.sampleRate;d[i]=(Math.random()*2-1)*Math.min(1,t*3)*Math.exp(-t*.9)*(.6+.4*Math.sin(t*37)*Math.sin(t*11))}
+  const src=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();f.type='bandpass';f.frequency.value=1800;f.Q.value=.6;g.gain.value=.35;src.buffer=b;src.connect(f).connect(g).connect(AC.destination);src.start(AC.currentTime+.5)}catch(e){}}
+function stepParts(dt){
+ if(celebT>=0){const was=celebT;celebT+=dt;
+  for(const tm of[.9,1.6,2.3,3.1])if(was<tm&&celebT>=tm){const a=Math.random()*7;burst(celebA.x+Math.cos(a)*8,22+Math.random()*8,celebA.y+Math.sin(a)*8,120,9,1);tone(180,60,.4,.25,'sine');tone(3000,800,.3,.05,'triangle',.05)}
+  if(celebT>4.5)celebT=-1}
+ pillar=Math.max(0,pillar-dt*.3);
+ for(const q of parts){q.vy-=9.8*dt*.35;q.vx*=.985;q.vz*=.985;q.vy*=.985;q.x+=q.vx*dt;q.y+=q.vy*dt;q.z+=q.vz*dt;q.life-=dt;q.r+=dt*8;if(q.y<.05){q.y=.05;q.vx=q.vz=q.vy=0}}
+ parts=parts.filter(q=>q.life>0);
+}
+$('next').onclick=()=>{$('end').classList.add('hide');if(CAR!=null&&HI===HOLES.length-1){carNext();return}if(HI===HOLES.length-1){scores.length=0;aceLog.length=0;cpu.length=0;cpuAce.length=0;cpuMsg.length=0;roundStart=0;perfLost=false;startHole(0)}else startHole(HI+1)};
+function buildPick(){$('pick').innerHTML=HOLES.map((h,i)=>'<button data-i="'+i+'" class="'+(h.silver?'sv':h.plat?'pt':'')+'">'+(i+1)+'<small>Par '+h.par+(h.silver?' · Silver':h.plat?' · Plat':'')+'</small></button>').join('');
+document.querySelectorAll('#pick button').forEach(b=>b.onclick=()=>{scores.length=0;aceLog.length=0;cpu.length=0;cpuAce.length=0;cpuMsg.length=0;roundStart=+b.dataset.i;perfLost=false;$('end').classList.add('hide');$('intro').classList.add('hide');startHole(+b.dataset.i);ui()})}
+function carMod(h){const r=CAR_OPP[CAR];return Object.assign({},h,{fww:h.fww*r.fw,green:Object.assign({},h.green,{rx:h.green.rx*r.gr,ry:h.green.ry*r.gr}),slope:{x:h.slope.x*r.sl,y:h.slope.y*r.sl}})}
+function setCourse(n){COURSE=COURSES[n];HOLES=COURSE.holes;if(CAR!=null)HOLES=HOLES.map(carMod);PERFECT=HOLES.reduce((a,h,i)=>a+holeMin(i),0);
+ COL.fog=hex(COURSE.fog);COL.apron=hex(COURSE.apron);COL.leaf1=hex(COURSE.leaf[0]);COL.leaf2=hex(COURSE.leaf[1]);COL.leaf3=hex(COURSE.leaf[2]);
+ scores.length=0;aceLog.length=0;cpu.length=0;cpuAce.length=0;cpuMsg.length=0;roundStart=0;perfLost=false;
+ document.querySelectorAll('#courses button').forEach(b=>b.classList.toggle('on',+b.dataset.c===n));
+ document.body.classList.toggle('prac2',!!COURSE.prac);if(COURSE.prac){OPP=null;document.querySelectorAll('#opps button').forEach((b,i)=>b.classList.toggle('on',!i))}
+ buildPick();loadHole(0);$('go').onclick=()=>{$('intro').classList.add('hide');startHole(0);ui()}}
+let CHO=0,MODE='solo',back4='st2';
+function showStep(n){document.querySelectorAll('.stp').forEach(e=>e.classList.toggle('hide',e.id!=='st'+n))}
+function buildCourses(){$('courses').innerHTML=COURSES.map((c,i)=>carUnlocked(i)?'<button data-c="'+i+'" class="'+(i===CHO?'on':'')+'">'+c.name+'<small>'+c.tag+'</small></button>':'').join('');
+ document.querySelectorAll('#courses button').forEach(b=>b.onclick=()=>{CHO=+b.dataset.c;document.querySelectorAll('#courses button').forEach(x=>x.classList.toggle('on',+x.dataset.c===CHO))})}
+buildCourses();
+$('opps').innerHTML='<button data-o="none" class="on">Practice<small>Just you</small></button>'+Object.keys(OPPS).map(k=>'<button data-o="'+k+'">'+OPPS[k].n+'<small>'+OPPS[k].tag+'</small></button>').join('');
+document.querySelectorAll('#opps button').forEach(b=>b.onclick=()=>setOpp(b.dataset.o==='none'?null:b.dataset.o));
+$('s1n').onclick=()=>showStep(2);
+document.querySelectorAll('#modes button').forEach(b=>b.onclick=()=>{MODE=b.dataset.m;CAR=null;
+ if(MODE==='prac'){setCourse(2);setOpp(null);$('intro').classList.add('hide');startHole(0);ui();return}
+ setCourse(CHO);
+ if(MODE==='vs'){setOpp('club');showStep(3)}else{setOpp(null);back4='st2';$('st4h').textContent='Ready to play';toSlides()}});
+$('s3n').onclick=()=>{back4='st3';$('st4h').textContent='4. Ready to play';toSlides()};
+document.querySelectorAll('.stp [data-b]').forEach(b=>b.onclick=()=>{const t=b.dataset.b;showStep(t==='back4'?back4.slice(2):t)});
+buildPick();
+let slide=0;const SL=document.querySelectorAll('.sl'),DT=document.querySelectorAll('#dots i');
+function showSlide(n){slide=n;SL.forEach((e,i)=>e.classList.toggle('on',i===n));DT.forEach((e,i)=>e.classList.toggle('on',i===n));$('nxt').textContent=n===SL.length-1?'Choose hole':'Next'}
+function toStart(){$('slides').style.display=$('dots').style.display=$('nav').style.display='none';$('startpart').classList.remove('hide');showStep(4)}
+function toSlides(){$('startpart').classList.add('hide');$('slides').style.display='';$('dots').style.display=$('nav').style.display='';showSlide(0)}
+$('nxt').onclick=()=>{slide<SL.length-1?showSlide(slide+1):toStart()};$('skip').onclick=toStart;
+$('go').onclick=()=>{$('intro').classList.add('hide');if(OPP&&(C.hole!==HI||!C.ball))startHole(HI);ui()};
+$('holeinfo').onclick=()=>{if(st==='flight'||st==='roll'||st==='sink'||st==='acedrop'||st==='cpu'||st==='wait'||who==='c'||pend2)return;if(CAR!=null){carPause();return}$('go').dataset.resume=1;$('go').textContent='Back to hole '+(HI+1);$('intro').classList.remove('hide');if(COURSE.prac){showStep(1);return}showStep(4)};
+
+// ================= career mode: screens =================
+const carCond=r=>[['Wind',r.wind<.8?'Light':r.wind<1.05?'Moderate':r.wind<1.2?'Strong':'Gale force'],['Fairways',r.fw>=1.05?'Generous':r.fw>=.97?'Standard':r.fw>=.9?'Tight':'Very tight'],['Greens',r.gr>=1.05?'Large':r.gr>=.97?'Standard':r.gr>=.9?'Small':'Tiny'],['Slopes',r.sl<=.85?'Gentle':r.sl<=1.05?'Standard':r.sl<=1.25?'Steep':'Brutal']];
+function carHide(){['career','carcard','carpause'].forEach(id=>$(id).classList.add('hide'))}
+function openCareer(){const d=careerSave.done;carHide();$('intro').classList.add('hide');$('end').classList.add('hide');
+ const n=d.filter(x=>x!=null).length,tot=d.reduce((a,m)=>a+(m!=null?carStars(m):0),0);
+ $('carsub').innerHTML=n>=10?'🏆 <b>Career complete.</b> You beat the World No. 1.':'Beat each golfer over nine holes. <b>'+n+'/10</b> cleared · <b>'+tot+'</b> ★';
+ $('carlist').innerHTML=CAR_OPP.map((r,i)=>{const un=i===0||d[i-1]!=null,dn=d[i]!=null,nx=un&&!dn;
+  return '<button class="crow'+(un?'':' lock')+(nx?' next':'')+'" data-i="'+i+'"><span class="n">'+(un?i+1:'🔒')+'</span><span><b>'+COURSES[r.c].name+'</b><small>vs '+r.n+' · '+r.t+'</small></span><span class="st">'+(dn?'★'.repeat(carStars(d[i])):nx?'PLAY ▸':'')+'</span></button>'}).join('');
+ document.querySelectorAll('#carlist .crow').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(i===0||d[i-1]!=null)showCarCard(i)});
+ $('career').classList.remove('hide')}
+function showCarCard(i){const r=CAR_OPP[i],c=COURSES[r.c],d=careerSave.done[i];
+ $('carcardbox').innerHTML='<h1>Round '+(i+1)+' of 10</h1><div class="carc"><b>'+c.name+'</b><small>'+c.tag+'</small></div>'
+  +'<div class="carc"><b>vs '+r.n+'</b><small>'+r.t+(i===9?' · can shoot the perfect 8':'')+'</small></div>'
+  +'<div class="chips">'+carCond(r).map(x=>'<span>'+x[0]+'<b>'+x[1]+'</b></span>').join('')+'</div>'
+  +'<p class="m">Nine holes, taking turns. Lowest total wins.'+(d!=null?'<br>Cleared: '+'★'.repeat(carStars(d))+' (won by '+d+')':'')+'</p>'
+  +'<button id="carplay">'+(d!=null?'Play again':'Play round '+(i+1))+'</button><button class="ghost" id="carcb">Back</button>';
+ $('carplay').onclick=()=>startCareer(i);$('carcb').onclick=openCareer;$('career').classList.add('hide');$('carcard').classList.remove('hide')}
+function startCareer(i){CAR=i;const r=CAR_OPP[i];carHide();$('end').classList.add('hide');$('intro').classList.add('hide');setCourse(r.c);setOpp(r.o);OPPNAME=r.n;startHole(0);ui()}
+function carEnd(){const r=CAR_OPP[CAR];let tp=0,ts=0,cs=0;
+ const rows=HOLES.map((h,i)=>{tp+=h.par;ts+=scores[i]||0;cs+=cpu[i]||0;return'<tr><td>'+(i+1)+'</td><td>'+h.par+'</td><td class="'+(aceLog[i]?'ace':'')+'">'+(scores[i]??'–')+(aceLog[i]?' ★':'')+'</td><td class="'+(cpuAce[i]?'ace':'')+'">'+(cpu[i]??'–')+(cpuAce[i]?' ★':'')+'</td></tr>'}).join('');
+ const d=cs-ts;CARWIN=d<0?false:d>0;const m=d;
+ let res,unl='';
+ if(CARWIN){const prev=careerSave.done[CAR];const wasLocked=COURSES[r.c]&&!carUnlocked(r.c);careerSave.done[CAR]=Math.max(prev==null?0:prev,m);saveCar();
+  res=CAR===9?'🏆 <b>CAREER COMPLETE!</b><br>You beat '+r.n+', the World No. 1, by '+m+'.':'<b>ROUND CLEARED</b><br>You beat '+r.n+' by '+m+'. '+'★'.repeat(carStars(m));
+  if(wasLocked)unl='<br><small>New course unlocked for free play: '+COURSES[r.c].name+'</small>'}
+ else res=d===0?'<b>ALL SQUARE</b><br>You need to win outright. Try again.':'<b>'+r.n.toUpperCase()+' WINS</b> by '+(-d)+'.<br>Try again.';
+ $('card2').innerHTML='<table class="sc"><tr><th>HOLE</th><th>PAR</th><th>YOU</th><th>'+r.n.split(' ')[0].toUpperCase()+'</th></tr>'+rows+'<tr><th>TOTAL</th><th>'+tp+'</th><th>'+ts+'</th><th>'+cs+'</th></tr></table><div class="pbline">'+res+unl+'</div>';
+ $('next').textContent=CARWIN?(CAR===9?'Career map':'Continue'):'Try again'}
+function carNext(){if(CARWIN){openCareer();return}startCareer(CAR)}
+function carPause(){$('carpt').textContent='Round '+(CAR+1)+' · '+COURSES[CAR_OPP[CAR].c].name+' vs '+CAR_OPP[CAR].n;$('carpause').classList.remove('hide')}
+$('careerBtn').onclick=openCareer;$('carback').onclick=()=>{carHide();$('intro').classList.remove('hide');showStep(1)};
+$('carres').onclick=()=>$('carpause').classList.add('hide');$('carrst').onclick=()=>startCareer(CAR);$('carmp').onclick=()=>{CAR=null;openCareer()};
+
+function step(dt){
+ if(st==='flight'){
+  const winning=shot.event==='in'&&shot.declared===shot.ace.t;const slow=winning&&shot.t>.72?.5:1;
+  shot.t+=dt*slow/shot.dur;const t=Math.min(shot.t,shot.end);
+  ball.x=shot.S.x+shot.ux*shot.carry*t+shot.wd.x*t*t;ball.y=shot.S.y+shot.uy*shot.carry*t+shot.wd.y*t*t;ball.h=4*shot.apex*t*(1-t)+(winning?RIMH*t:0);
+  trail.push([ball.x,ball.h,ball.y]);if(trail.length>64)trail.shift();
+  if(shot.t>=shot.end){ball.h=0;
+   const A=shot.ace;
+   if(shot.event==='wall'){toast('Hit the side of the '+KIND[A.t].name+'.');ball.vx=-shot.ux*3;ball.vy=-shot.uy*3;st='roll';return}
+   if(shot.event==='in'){
+    if(shot.declared===A.t){ball.x=A.x;ball.y=A.y;ball.h=RIMH;ball.vh=0;st='acedrop';dropT=0;dropB=0;return}
+    if(A.wet){toast('In the Silver Ace, but not declared. Replay from where you hit, no penalty.',3000);ball.x=prev.x;ball.y=prev.y;ball.vx=ball.vy=0;settle();return}
+    toast('In the '+KIND[A.t].name+', but not declared. Drop beside it, no penalty.',2800);
+    const k=Math.atan2(shot.S.y-A.y,shot.S.x-A.x);ball.x=A.x+Math.cos(k)*(A.r+1.5);ball.y=A.y+Math.sin(k)*(A.r+1.5);ball.vx=ball.vy=0;settle();return}
+   const s=surface(ball.x,ball.y);if(s==='water'||s==='ob'){settle();return}
+   if(d2(ball,PIN)<0.3){sink();return}
+   const r=shot.roll*(s==='green'?0.7:s==='rough'?0.5:s==='deep'?0.15:s==='sand'?0:1);
+   ball.vx=shot.ux*r;ball.vy=shot.uy*r;st='roll';
+   // landing bounce: hops get smaller each time; rough and sand just thud
+   ball.vh=Math.min(7.5,2.6+shot.apex*.12)*(s==='green'?.85:s==='fairway'||s==='tee'?1:s==='rough'?.3:0)}
+ }else if(st==='acedrop'){
+  const A=shot.ace;ball.x=A.x;ball.y=A.y;dropT+=dt;
+  if(dropB<2){ball.vh-=46*dt;ball.h+=ball.vh*dt;if(ball.h<=FLOORH){ball.h=FLOORH;dropB++;if(dropB===1){ball.vh=2.6;clunk(1)}else{ball.vh=0;clunk(.45);dropT=0}}}
+  else if(dropT>.5){aceWin(A)}
+ }else if(st==='sink'){
+  sinkT+=dt;const k=Math.min(1,sinkT/.18);ball.x=sinkFrom.x+(PIN.x-sinkFrom.x)*k;ball.y=sinkFrom.y+(PIN.y-sinkFrom.y)*k;
+  // drop: fall faster as it goes, settle on the bottom of the cup
+  const ft=Math.max(0,sinkT-.12);ball.h=-Math.min(CUP_D,ft*ft*9);
+  if(sinkT>.7){st='holed';holed()}
+ }else if(st==='roll'){
+  if(trail.length)trail.shift();
+  const sp=Math.hypot(ball.vx,ball.vy),s=surface(ball.x,ball.y);
+  if(s==='water'||s==='ob'){settle();return}
+  const dec=DECEL[s]||16,dp=d2(ball,PIN);
+  const al=sinkSpeed(dp);if(dp<CUP_R&&sp<al&&ball.h<.25&&!ball.lip){sink();return}
+  if(dp<0.5&&sp<1.4){ball.vx+=(PIN.x-ball.x)/dp*1.3*dt;ball.vy+=(PIN.y-ball.y)/dp*1.3*dt}
+  if(dp<0.2&&dp>0.14&&sp>=al+.2&&sp<al+.7&&d2(prev,PIN)>5&&MPR()<.35&&!ball.lip){ball.lip=1;const k=(MPR()<.5?1:-1)*.5,c=Math.cos(k),si=Math.sin(k),vx=ball.vx*c-ball.vy*si;ball.vy=(ball.vx*si+ball.vy*c)*.8;ball.vx=vx*.8;toast('Lipped out.',1400)}
+  if(dp>0.4)ball.lip=0;
+  if(s==='green'){ball.vx+=SLOPE.x*dt;ball.vy+=SLOPE.y*dt}
+  if(ball.vh>0||ball.h>0){ball.vh=(ball.vh||0)-26*dt;ball.h+=ball.vh*dt;
+   if(ball.h<=0){ball.h=0;if(ball.vh<-1.4){ball.vh=-ball.vh*.5;ball.vx*=.85;ball.vy*=.85;tone(150,70,.09,.07,'sine')}else ball.vh=0}}
+  const ns0=sp-dec*dt;if(ns0<=0.12&&ball.h<=0&&!(ball.vh>0)){ball.vx=ball.vy=0;ball.vh=0;settle();return}const ns=Math.max(.12,ns0);
+  ball.vx*=ns/sp;ball.vy*=ns/sp;ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;
+  for(const A of ACES){const ax=ball.x-A.x,ay=ball.y-A.y,ad=Math.hypot(ax,ay);
+  if(ad<A.r*1.15+.1){const nx=ax/ad,ny=ay/ad,dot=ball.vx*nx+ball.vy*ny;if(dot<0){ball.vx=(ball.vx-2*dot*nx)*.5;ball.vy=(ball.vy-2*dot*ny)*.5}
+   ball.x=A.x+nx*(A.r*1.15+.1);ball.y=A.y+ny*(A.r*1.15+.1)}}
+ }
+}
+
+// ================= camera =================
+let cam={e:[0,5,0],c:[0,0,0]},camT={e:[0,5,0],c:[0,0,0]},orbit=0;
+function camTarget(){
+ if(st==='sink')return;
+ const on=lie()==='green'||(st==='roll'&&shot&&shot.putt);
+ if(st==='aim'||st==='wait'||st==='cpu'){
+  const dx=Math.cos(heading),dz=Math.sin(heading);
+  if(on){const D=5,Hh=1.9,L=Math.min(8,d2(ball,PIN)*.75+1.2);camT.e=[ball.x-dx*D,Hh,ball.y-dz*D];camT.c=[ball.x+dx*L,0,ball.y+dz*L]}
+  else if(onTee()){camT.e=[ball.x-dx*7.5,2.5,ball.y-dz*7.5];camT.c=[ball.x+dx*60,0,ball.y+dz*60]}
+  else{camT.e=[ball.x-dx*10,4.2,ball.y-dz*10];camT.c=[ball.x+dx*55,0,ball.y+dz*55]}
+ }else if(st==='flight'){
+  const dx=shot.ux,dz=shot.uy,back=12+shot.carry*.05;
+  camT.e=[ball.x-dx*back,4+ball.h*.75,ball.y-dz*back];camT.c=[ball.x+dx*6,ball.h*.85,ball.y+dz*6];
+  }else if(st==='acedrop'){
+  const G=shot.ace;camT.e=[G.x-shot.ux*15,RIMH+3.4,G.y-shot.uy*15];camT.c=[G.x,RIMH*.5,G.y];
+ }else if(st==='roll'){
+  const sp=Math.hypot(ball.vx,ball.vy)||1,dx=ball.vx/sp,dz=ball.vy/sp;
+  if(shot&&shot.putt){camT.e=[ball.x-dx*5,2,ball.y-dz*5];camT.c=[ball.x+dx*4,0,ball.y+dz*4]}
+  else{camT.e=[ball.x-dx*12,5,ball.y-dz*12];camT.c=[ball.x,0,ball.y]}
+ }else if(st==='done'){
+  orbit+=.003;if(shot&&shot.done)ball.h=Math.max(.6,ball.h-.02);const t=WIN||PIN,isA=!!WIN,R=isA?24:1.2;
+  camT.e=[t.x+Math.cos(orbit)*R,isA?11:2.1,t.y+Math.sin(orbit)*R];camT.c=[t.x,isA?7:-.3,t.y];
+ }
+}
+function snapCam(){st='aim';camTarget();cam.e=[...camT.e];cam.c=[...camT.c]}
+
+// ================= render =================
+let cw=0,ch=0,dpr=1;
+function resize(){const r=cv.getBoundingClientRect();dpr=Math.min(2,window.devicePixelRatio||1);cw=r.width;ch=r.height;cv.width=cw*dpr;cv.height=ch*dpr;buildMini()}
+addEventListener('resize',resize);
+let t0=0,lastVP=null,coachHoles=0,coachOff=-1,roundStart=0,perfLost=false;
+const holeMin=i=>HOLES[i].plat?0:1;let PERFECT=HOLES.reduce((a,h,i)=>a+holeMin(i),0);
+function curMin(){if(scores[HI]!=null)return scores[HI];const c=[strokes+1];if((st==='flight'||st==='acedrop')&&shot&&shot.declared)c.push(shot.declared==='gold'?1:shot.declared==='silver'?PAR-2:0);if(strokes===0&&!used.gold)c.push(1);
+ if(SILV&&!used.silver)c.push(PAR-2);if(PLAT&&!used.plat&&d2(ball,PLAT)>100)c.push(0);return Math.min(...c)}
+function bestPossible(){let t=0;for(let i=roundStart;i<HOLES.length;i++)t+=i===HI?curMin():scores[i]!=null?scores[i]:holeMin(i);return t}
+function updPerf(){const el=$('perf');if(!el)return;const bp=bestPossible(),full=roundStart===0,alive=full&&bp===PERFECT;
+ el.className=!full?'prac':alive?'':'gone';
+ el.innerHTML='<b>🏆 Perfect '+PERFECT+'</b>'+(!full?' · off':alive?' ✓':' · best '+bp);
+ if(full&&!alive&&!perfLost){perfLost=true;setTimeout(()=>popBig('Perfect round gone','Best possible score now '+bp,'linear-gradient(#ffd9c4,#ff7a4d 48%,#d12a1c)',2300),1500)}}
+function updateLabels(){const box=$('labels');if(COURSE.prac){box.innerHTML='';box.dataset.h='';return}if(!ACES||!lastVP)return;
+ if(box.children.length!==ACES.length||box.dataset.h!=HI){box.dataset.h=HI;box.innerHTML=ACES.map(()=>'<div class="alab"></div>').join('')}
+ const av=avail();
+ {const aL=$('arrL'),aR=$('arrR'),live=ACES.filter(A=>avails().includes(A.t)||declared===A.t),show=who==='p'&&live.length&&!finished&&(st==='aim'||st==='wait')&&!miniBig&&club!=='putter';
+  if(!show){aL.style.display=aR.style.display='none'}else{aL.style.display=aR.style.display='flex';
+   const fx=cam.c[0]-cam.e[0],fz=cam.c[2]-cam.e[2],L=[],R=[];
+   live.forEach(A=>{const vx=A.x-cam.e[0],vz=A.y-cam.e[2],ang=Math.atan2(fx*vz-fz*vx,fx*vx+fz*vz)*180/Math.PI;(ang<0?L:R).push([A,ang])});
+   const chev=d=>{const P={l:'M11 3 L4 10 L11 17 M19 3 L12 10 L19 17',r:'M3 3 L10 10 L3 17 M11 3 L18 10 L11 17',u:'M3 18 L10 11 L17 18 M3 10 L10 3 L17 10'}[d];return'<svg viewBox="0 0 22 20" width="24" height="22"><path d="'+P+'" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>'};
+   const fill=(box,list,left)=>{box.innerHTML=list.map(([A,ang])=>{const K=KIND[A.t],g=chev(Math.abs(ang)<8?'u':left?'l':'r');return'<div class="pill" style="--k:'+K.css+'"><em>'+g+'</em><span><b>'+K.name.toUpperCase()+'</b><i>'+Math.round(d2(ball,A))+' yds</i></span></div>'}).join('')};
+   fill(aL,L,true);fill(aR,R,false)}}
+ ACES.forEach((A,i)=>{const el=box.children[i],K=KIND[A.t],V=lastVP,x=A.x,y=(A.wet?-.6:0)+ACE_H+2.2,z=A.y;
+  const cx=V[0]*x+V[4]*y+V[8]*z+V[12],cy=V[1]*x+V[5]*y+V[9]*z+V[13],cw4=V[3]*x+V[7]*y+V[11]*z+V[15];
+  const gone=(used[A.t]||A.t==='gold'&&strokes>0)&&WIN!==A,show=who==='p'&&!finished&&!gone&&(st==='aim'||st==='wait');
+  if(!show){el.style.display='none';return}
+  let sx=(cx/cw4*.5+.5)*cw,sy=(1-(cy/cw4*.5+.5))*ch,edge=0;
+  // off screen: pin the label to the left/right edge with an arrow
+  if(cw4<=.5||sx<40||sx>cw-40){const fx=cam.c[0]-cam.e[0],fz=cam.c[2]-cam.e[2],vx=A.x-cam.e[0],vz=A.y-cam.e[2];edge=(fx*vz-fz*vx)>0?1:-1;
+   sx=edge>0?cw-6:6;sy=Math.min(ch*.55,Math.max(ch*.3,cw4>.5?sy:ch*.4))+i*46}
+  const d=Math.round(d2(ball,A)),live=avails().includes(A.t)||declared===A.t;
+  let note=live?'Card live':A.t==='gold'?'Tee shot only':A.t==='plat'&&d<=100?'Inside 100 yds':'';
+  el.style.display='block';el.style.left=sx+'px';el.style.top=sy+'px';el.style.setProperty('--k',K.css);el.style.opacity=live?1:.85;
+  el.style.transform=edge>0?'translate(-100%,-50%)':edge<0?'translate(0,-50%)':'';el.classList.toggle('edge',!!edge);
+  el.innerHTML='<b>'+(edge<0?'«« ':'')+K.name.toUpperCase()+(edge>0?' »»':'')+'</b>'+d+' yds'+(note?'<i>'+note+'</i>':'')})}
+
+// ---- Links coast: sea, beach, lighthouse, castle
+function drawCoast(time){
+ const B=(x,y,z,sx,sy,sz,o)=>draw(MESH.box,M(x,y,z,sx,sy,sz),o);
+ const sw=.5+.5*Math.sin(time/1400);
+ // beach strips (left side and far end) and sea
+ B(-8,-.04,H/2,12,.03,H+60,{c:hex('#e8d6a2'),u:1});
+ B(W/2,-.04,-14,W+700,.03,14,{c:hex('#e8d6a2'),u:1});
+ B(-357,-.03,H/2-200,686,.02,H+1500,{c:hex('#3f93b8'),u:1});
+ B(W/2+300,-.03,-330,W+800,.02,620,{c:hex('#3f93b8'),u:1});
+ B(-200,-.02,H/2-200,360,.02,H+1500,{c:hex('#2f78a8'),u:1,a:.0});
+ // deeper water further out
+ B(-460,-.01,H/2-200,500,.02,H+1500,{c:hex('#276c9c'),u:1});
+ B(W/2+300,-.01,-470,W+900,.02,500,{c:hex('#276c9c'),u:1});
+ // foam lines
+ B(-15.2-sw*1.2,-.02,H/2,1.4,.02,H+60,{c:[1,1,1],u:1,a:.55});
+ B(W/2,-.02,-23.5-sw*1.2,W+700,.02,1.4,{c:[1,1,1],u:1,a:.55});
+ for(let i=0;i<26;i++){const z=((i*97)%(H+300))-60,x=-40-((i*53)%240)+Math.sin(time/1800+i)*4;B(x,-.005,z,6+(i%4)*2,.02,.7,{c:[1,1,1],u:1,a:.35})}
+ // dunes with grass on the right
+ for(let i=0;i<14;i++){const z=((i*61)%(H+60))-30;draw(MESH.ball,M(W+10+(i%3)*8,-1,z,9+(i%4)*2,3+(i%3),9,0),{c:hex(i%2?'#8c9a4a':'#7a8a3c')})}
+ // rock outcrops and island under the landmarks
+ const hi=HI,lx=W*.1-45-(hi%3)*14,lz=-70-(hi%4)*10,cx=W*.9+40+((hi+1)%3)*16,cz=-105-(hi%3)*12;
+ const rock=hex('#767168');
+ draw(MESH.ball,M(lx,-3,lz,40,16,30),{c:rock});draw(MESH.ball,M(lx+16,-2,lz+7,22,10,18),{c:rock.map(v=>v*.9)});
+ draw(MESH.ball,M(cx,-6,cz,80,28,52),{c:rock});draw(MESH.ball,M(cx-34,-3,cz+14,38,16,28),{c:rock.map(v=>v*.9)});
+ const K=1.9,LL=(m,ox,oy,oz,sx,sy,sz,o)=>draw(m,M(lx+ox*K,oy*K,lz+oz*K,sx*K,sy*K,sz*K),o),CC=(m,ox,oy,oz,sx,sy,sz,o)=>draw(m,M(cx+ox*K,oy*K,cz+oz*K,sx*K,sy*K,sz*K),o);
+ // lighthouse
+ const W1=[.96,.96,.94],RD=[.78,.12,.12];
+ LL(MESH.cyl,0,5,0,3.3,12,3.3,{c:W1});LL(MESH.cyl,0,17,0,2.9,8,2.9,{c:RD});LL(MESH.cyl,0,25,0,2.6,9,2.6,{c:W1});
+ LL(MESH.cyl,0,34,0,3.4,1,3.4,{c:[.15,.15,.17]});LL(MESH.cyl,0,35,0,2,4,2,{c:[1,.95,.6],u:1});
+ LL(MESH.cone,0,39,0,2.8,3.6,2.8,{c:RD});
+ {const g=.6+.4*Math.sin(time/500);LL(MESH.ball,0,37,0,3.4+g,3.4+g,3.4+g,{c:[1,.95,.6],u:1,a:.18*g})}
+ // castle
+ const ST=hex('#b7ae9b'),ST2=hex('#a39a88'),RF=hex('#5e4a40');
+ CC(MESH.box,0,10,0,30,10,18,{c:ST});CC(MESH.box,0,16.5,0,32,3,20,{c:ST2});
+ for(let i=-6;i<=6;i++){CC(MESH.box,i*2.4,18.6,10,1.4,1.6,1.1,{c:ST2});CC(MESH.box,i*2.4,18.6,-10,1.4,1.6,1.1,{c:ST2})}
+ CC(MESH.box,0,23,0,12,12,10,{c:ST});CC(MESH.box,0,30.5,0,13,3,11,{c:ST2});
+ for(const [dx,dz] of[[-15,-9],[15,-9],[-15,9],[15,9]]){CC(MESH.cyl,dx,5,dz,3.8,15,3.8,{c:ST2});CC(MESH.cone,dx,20,dz,4.6,6,4.6,{c:RF})}
+ CC(MESH.cone,0,33,0,7,8,6,{c:RF});
+ CC(MESH.cyl,0,41,0,.12,6,.12,{c:[.9,.9,.9]});CC(MESH.box,1.3,45.8,0,2.4,1.4,.1,{c:[.8,.12,.12],u:1});
+ CC(MESH.box,0,6,9.1,4,6,.3,{c:[.25,.2,.17]});
+}
+function render(time){
+ vsHud();
+ {const r=WIND.a-heading,w=$('wa');w.style.transform='rotate('+r+'rad)';w.style.visibility=WIND.s<1?'hidden':'visible'}
+ gl.viewport(0,0,cv.width,cv.height);const fc=COL.fog;gl.clearColor(fc[0],fc[1],fc[2],1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ const P=persp(52*Math.PI/180,cw/ch,.1,1500);P[9]=-.22;const VP=mul(P,lookAt(cam.e,cam.c));lastVP=VP;
+ gl.uniformMatrix4fv(U.VP,false,VP);const L=[-.45,.8,.4],l=Math.hypot(...L);gl.uniform3fv(U.L,L.map(v=>v/l));
+ gl.uniform3fv(U.E,cam.e);gl.uniform3fv(U.FC,fc);gl.uniform2f(U.F,COURSE.sea?320:180,COURSE.sea?1300:750);
+ // ground
+ draw(MESH.apron,M(0,COURSE.sea?-.7:-.05,0),{c:COL.apron});if(COURSE.sea)drawCoast(time);
+ gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,groundTex);gl.uniform1i(U.T,0);
+ draw(groundMesh,M(0,0,0),{t:1});
+ // real hole: punch the cup opening through the ground's depth, then draw the cup inside it
+ gl.colorMask(false,false,false,false);gl.depthFunc(gl.ALWAYS);gl.depthRange(1,1);
+ draw(MESH.disc,M(PIN.x,.01,PIN.y,CUP_R,1,CUP_R),{u:1});
+ gl.depthRange(0,1);gl.depthFunc(gl.LESS);gl.colorMask(true,true,true,true);
+ gl.enable(gl.CULL_FACE);gl.cullFace(gl.BACK);
+ draw(MESH.cupWall,M(PIN.x,-CUP_D,PIN.y),{c:[.16,.15,.13]});
+ draw(MESH.cupLiner,M(PIN.x,-.09,PIN.y),{c:[.95,.95,.92],u:1});
+ gl.disable(gl.CULL_FACE);
+ draw(MESH.disc,M(PIN.x,-CUP_D,PIN.y,CUP_R,1,CUP_R),{c:[.07,.07,.06],u:1});
+ const shadowD=(x,z,r,a)=>draw(MESH.disc,M(x,.03,z,r,1,r),{c:COL.shadow,u:1,a});
+ // tee box, markers, peg
+ {const fx=FW[0][0]-TEE.x,fz=FW[0][1]-TEE.y,fl=Math.hypot(fx,fz)||1,ux=fx/fl,uz=fz/fl,ry=-Math.atan2(uz,ux);
+  draw(MESH.box,M(TEE.x,.12,TEE.y,13,.25,10,ry),{c:hex('#86cc62')});draw(MESH.box,M(TEE.x,.11,TEE.y,13.6,.22,10.6,ry),{c:hex('#3f7a2e')});
+  if(!plateMesh){plateMesh=gVPlane();buildPlate();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{try{buildPlate()}catch(e){}})}
+  const fry=Math.atan2(-ux,-uz),G=[.74,.54,.14],DK=hex('#15171c'),k=.62;
+  for(const sgn of[-1,1]){const mx=TEE.x+ux*1.6-uz*2.1*sgn,mz=TEE.y+uz*1.6+ux*2.1*sgn,y0=.25;
+   shadowD(mx,mz,.7,.28);
+   draw(MESH.box,M(mx,y0+.05,mz,1.7*k,.1,.62*k,fry),{c:DK,s:.8});
+   draw(MESH.box,M(mx,y0+.108,mz,1.76*k,.026,.66*k,fry),{c:G,s:.9});
+   draw(MESH.box,M(mx,y0+.33,mz,.2*k,.46,.2*k,fry),{c:DK,s:.8});
+   draw(MESH.box,M(mx,y0+.58,mz,.24*k,.06,.24*k,fry),{c:G,s:.9});
+   const py=y0+.62,fx=-ux*.03,fz=-uz*.03;
+   draw(MESH.box,M(mx,py+.27,mz,1.66*k,.88*k,.05,fry),{c:G,s:.9});
+   gl.bindTexture(gl.TEXTURE_2D,plateTex);
+   draw(plateMesh,M(mx+fx*1.2,py+.05,mz+fz*1.2,1.5*k,.72*k,1,fry),{t:1,u:1});
+   gl.bindTexture(gl.TEXTURE_2D,groundTex)}
+  if(onTee())draw(MESH.cyl,M(ball.x,.25,ball.y,.018,.18,.018),{c:hex('#f4f0e6')});}
+ // aim line
+ if((st==='aim'||st==='pend')&&!finished){const len=club==='putter'?Math.min(6,Math.max(2,d2(ball,PIN)*.6)):34,n=club==='putter'?8:14,dx=Math.cos(heading),dz=Math.sin(heading);
+  for(let i=1;i<=n;i++){const d=i/n*len,a=.9*(1-i/(n+2));draw(MESH.box,M(ball.x+dx*d,onTee()&&d<6?.28:.05,ball.y+dz*d,len/n*.55,.02,club==='putter'?.05:.18,-heading),{c:[1,1,1],u:1,a})}}
+ // shadows
+ for(const t of TREES){const s=t.s*4.2;shadowD(t.x+1.5*t.s,t.y-1*t.s,s,.25)}
+ for(const A of ACES)if(!A.wet)shadowD(A.x+.8,A.y-.5,A.r*1.5,.35);
+ if(ball.h>-.1&&!(who==='c'&&finished))shadowD(ball.x,ball.y,.22+ball.h*.01,Math.max(.08,.4-ball.h*.01));
+ // trees
+ for(const t of TREES){const s=t.s,lc=t.k<.33?COL.leaf1:t.k<.66?COL.leaf2:COL.leaf3;
+  draw(MESH.cyl,M(t.x,0,t.y,.45*s,3*s,.45*s),{c:COL.trunk});
+  if(t.k<.5){draw(MESH.cone,M(t.x,2*s,t.y,4.2*s,7*s,4.2*s),{c:lc});draw(MESH.cone,M(t.x,5.5*s,t.y,3*s,6*s,3*s),{c:lc.map(v=>v*1.15)})}
+  else{draw(MESH.ball,M(t.x,6*s,t.y,4.6*s,4.2*s,4.6*s),{c:lc});draw(MESH.ball,M(t.x+1*s,8*s,t.y-.6*s,3.2*s),{c:lc.map(v=>v*1.2)})}}
+ // Aces (gold / silver / platinum share one shape, differ only in colour)
+ {const glow=.5+.5*Math.sin(time/400),av=avail();
+ for(const g of ACES){const K=KIND[g.t],base=g.wet?-.6:0;
+  if(g.wet){draw(MESH.disc,M(g.x,.04,g.y,ACE_R*1.6,1,ACE_R*1.6),{c:[.75,.85,.95],u:1,a:.25+.1*glow})}
+  const live=avails().includes(g.t)||declared===g.t,y0=base+.4,top=y0+ACE_H;
+  if(g.t==='plat'){ // jewelled rock base
+   for(const r of ROCKS)draw(MESH.ball,M(g.x+Math.cos(r.a)*r.r,r.y,g.y+Math.sin(r.a)*r.r,r.sx,r.sy,r.sz,r.a),{c:[.36,.37,.43],s:1.2});
+   GEMS.forEach((m,i)=>{const tw=.6+.4*Math.sin(time/180+i*1.7);draw(MESH.ball,M(g.x+Math.cos(m.a)*m.r,m.y,g.y+Math.sin(m.a)*m.r,.24+.08*(i%2)),m.blue?{c:[.25,.4,1].map(v=>v*(.7+.5*tw)),s:2}:{c:[.95*tw+.3,.97*tw+.3,1],u:1})})}
+  if(g.wet){for(let k=0;k<3;k++){const ph=((time/2400+k/3)%1),rr=ACE_R*(1.1+ph*1.4);draw(MESH.ring,M(g.x,.05,g.y,rr,1,rr),{c:[.9,.95,1],u:1,a:.35*(1-ph)})}}
+  draw(MESH.plinth,M(g.x,base,g.y),{c:K.dark,s:.6,m:1});
+  const ry=Math.atan2(-(cam.e[2]-g.y),cam.e[0]-g.x);
+  draw(MESH.aceOut,M(g.x,y0,g.y,1,1,1,ry),{c:K.col,m:1});
+  draw(MESH.aceIn,M(g.x,y0,g.y,1,1,1,ry),{c:g.t==='gold'?[.62,.42,.09]:g.t==='plat'?[.24,.25,.32]:[.34,.37,.45],u:1});
+  draw(MESH.disc,M(g.x,base+1.2,g.y,ACE_R*.93,1,ACE_R*.93),{c:g.t==='gold'?[1,.85,.45]:g.t==='plat'?[.1,.1,.13]:COL.inner,u:g.t==='gold'?1:0});
+  draw(MESH.band,M(g.x,y0,g.y),{c:K.dark.map(v=>v*1.3),m:1});
+  draw(MESH.bandN,M(g.x,y0+WALL-.45,g.y,1,1,1,ry),{c:K.col,m:1});
+  for(let i=0;i<24;i++){const a=i/24*Math.PI*2;draw(MESH.ball,M(g.x+Math.cos(a)*ACE_R*1.1,y0+.22,g.y+Math.sin(a)*ACE_R*1.1,.13),{c:g.t==='plat'?[.4,.55,1]:K.glow,s:2})}
+  draw(MESH.crown,M(g.x,y0+WALL-.05,g.y,1,1,1,ry),{c:K.col,m:1});
+  if(g.t==='plat'){for(let k=-4;k<=4;k++){const o=k*.7,L=Math.sqrt(Math.max(.01,(ACE_R*.93)**2-o*o));draw(MESH.box,M(g.x+o,y0+WALL-2.4,g.y,.04,.04,L),{c:[.6,.62,.7]});draw(MESH.box,M(g.x,y0+WALL-2.4,g.y+o,L,.04,.04),{c:[.6,.62,.7]})}}
+  if(g.t==='gold'){gl.depthMask(false);for(let k=0;k<3;k++){const w=ACE_R*(.95+k*.3);draw(MESH.beam,M(g.x,top-.2,g.y,w,5+k*1.5,w),{c:[1,.88,.5],u:1,a:(live?.07:.035)*(1-k*.25)})};gl.depthMask(true)}
+  if(avails().includes(g.t)||declared===g.t){draw(MESH.disc,M(g.x,base+ACE_H+.42,g.y,ACE_R*.9,1,ACE_R*.9),{c:K.glow,u:1,a:.12+.14*glow})}}}
+ // 100-yard posts for the Platinum Ace
+ if(PLAT){for(let k=0;k<72;k++){const a=k/72*Math.PI*2,x=PLAT.x+Math.cos(a)*100,z=PLAT.y+Math.sin(a)*100;if(x>0&&x<W&&z>0&&z<H&&surface(x,z)!=='water')draw(MESH.cyl,M(x,0,z,.09,1,.09),{c:[.92,.94,1],s:.8})}}
+ // flag
+ draw(MESH.cyl,M(PIN.x,0,PIN.y,.035,2.6,.035),{c:COL.pole,s:.5});
+ {const w=Math.sin(time/300)*.15;draw(MESH.box,M(PIN.x+.45,2.3,PIN.y,.9,.55,.03,w),{c:COL.flag})}
+
+ // putting line guide: grows and bends with power
+ if(st==='aim'&&swing&&club==='putter'&&swingPower()>.01){const path=puttPath(swingPower()),n=path.length;
+  path.forEach((q,i)=>{const dc=Math.hypot(cam.e[0]-q.x,cam.e[1]-.1,cam.e[2]-q.y);
+   if(q.end){draw(MESH.ring,M(q.x,.07,q.y,.65,1,.65),{c:q.holed?[.4,1,.5]:[1,.85,.3],u:1,a:.95});return}
+   if(i===0||dc<1.2)return;draw(MESH.ball,M(q.x,.1,q.y,Math.max(.04,Math.min(.075,dc*.005))),{c:[1,1,1],u:1,a:.35+.55*(1-i/n)})})}
+ // trail + ball
+ if(st==='flight'||st==='acedrop'){const TL=trail.length;trail.forEach((p,i)=>{const dc=Math.hypot(cam.e[0]-p[0],cam.e[1]-p[1],cam.e[2]-p[2]);if(dc<5||i>TL-3)return;const f=i/TL,r=dc*.0085*Math.pow(f,.9);
+  draw(MESH.ball,M(p[0],p[1]+.12,p[2],r*2.3),{c:[.55,.85,1],u:1,a:.10*f});
+  draw(MESH.ball,M(p[0],p[1]+.12,p[2],r*1.25),{c:[.9,.97,1],u:1,a:.28*f});
+  draw(MESH.ball,M(p[0],p[1]+.12,p[2],r*.55),{c:[1,1,1],u:1,a:.7*f})})}
+ const br=Math.max(.11,Math.hypot(cam.e[0]-ball.x,cam.e[2]-ball.y)*.006)*(st==='acedrop'?2.6:1);
+ const lift=(onTee()?.43:Math.abs(ball.x-TEE.x)<6.5&&Math.abs(ball.y-TEE.y)<5&&ball.h<=0?.25:0);
+ if(!(who==='c'&&finished))draw(MESH.ballHi,M(ball.x,ball.h+br+lift,ball.y,br),{c:who==='c'?CPUCOL:COL.ball,s:.5,b:1,r:spinBall(who,ball.x,ball.y,ball.h,br,time)});
+ if(OPP&&oth().ball&&!oth().finished){const ob=oth().ball,ocol=who==='p'?CPUCOL:COL.ball,obr=Math.max(.11,Math.hypot(cam.e[0]-ob.x,cam.e[2]-ob.y)*.006),otee=ob.x===TEE.x&&ob.y===TEE.y,olift=otee?.43:(Math.abs(ob.x-TEE.x)<6.5&&Math.abs(ob.y-TEE.y)<5?.25:0);
+  shadowD(ob.x,ob.y,.22,.35);if(otee)draw(MESH.cyl,M(ob.x,.25,ob.y,.018,.18,.018),{c:hex('#f4f0e6')});draw(MESH.ballHi,M(ob.x,obr+olift,ob.y,obr),{c:ocol,s:.5,b:1,r:spinBall(who==='p'?'c':'p',ob.x,ob.y,ob.h||0,obr,time)})}
+ if(pillar>0&&celebA){const K=KIND[celebA.t];draw(MESH.cyl,M(celebA.x,ACE_H,celebA.y,ACE_R*.85,60,ACE_R*.85),{c:K.glow,u:1,a:pillar*.35});draw(MESH.cyl,M(celebA.x,ACE_H,celebA.y,ACE_R*.4,80,ACE_R*.4),{c:[1,1,.95],u:1,a:pillar*.28})}
+ for(const q of parts)draw(MESH.box,M(q.x,q.y,q.z,q.s,q.s*.15,q.s*.6,q.r),{c:q.c,u:1,a:Math.min(1,q.life)});
+}
+
+// ================= mini-map =================
+const mini=$('mini'),mctx=mini.getContext('2d');let miniBase=null,miniBig=false;
+function buildMini(){if(!W)return;const big=miniBig,hh=big?Math.min(ch*.85,560):Math.min(150,ch*.3),ww=hh*W/H;
+ mini.style.width=ww+'px';mini.style.height=hh+'px';mini.width=ww*dpr;mini.height=hh*dpr;
+ miniBase=document.createElement('canvas');miniBase.width=mini.width;miniBase.height=mini.height;paintCourse(miniBase.getContext('2d'),mini.width,mini.height,false);
+ $('minihint').style.top=(8+hh+2)+'px';$('minihint').style.display=big?'none':'block'}
+mini.onclick=()=>{miniBig=!miniBig;mini.classList.toggle('big',miniBig);buildMini();ui()};
+function drawMini(){if(!miniBase)return;mctx.setTransform(1,0,0,1,0,0);mctx.drawImage(miniBase,0,0);
+ const sx=mini.width/W,sy=mini.height/H;mctx.setTransform(sx,0,0,sy,0,0);
+ if(st==='aim'){const L=club==='putter'?8:Math.min(CLUBS[club].carry,300);mctx.strokeStyle='rgba(255,255,255,.8)';mctx.lineWidth=1.2/sx;mctx.setLineDash([3/sx,3/sx]);mctx.beginPath();mctx.moveTo(ball.x,ball.y);mctx.lineTo(ball.x+Math.cos(heading)*L,ball.y+Math.sin(heading)*L);mctx.stroke();mctx.setLineDash([])}
+ if(!(who==='c'&&finished)){mctx.beginPath();mctx.arc(ball.x,ball.y,2.6/sx,0,7);mctx.fillStyle=who==='c'?'#ff8c1f':'#fff';mctx.fill();mctx.strokeStyle='#000';mctx.lineWidth=.8/sx;mctx.stroke()}
+ if(OPP&&oth().ball&&!oth().finished){const ob=oth().ball;mctx.beginPath();mctx.arc(ob.x,ob.y,2.6/sx,0,7);mctx.fillStyle=who==='p'?'#ff8c1f':'#fff';mctx.fill();mctx.strokeStyle='#000';mctx.lineWidth=.8/sx;mctx.stroke()}
+ mctx.fillStyle='#e03535';mctx.fillRect(PIN.x,PIN.y-6/sy,4/sx,3/sy);mctx.fillStyle='#fff';mctx.fillRect(PIN.x,PIN.y-6/sy,.8/sx,6/sy)
+ // Ace markers, drawn in screen pixels so they stay big and readable
+ mctx.setTransform(1,0,0,1,0,0);const big=miniBig,R=(big?11:7)*dpr,pulse=.5+.5*Math.sin(performance.now()/300),avs=avails();
+ if(PLAT&&!used.plat&&big){mctx.save();mctx.setLineDash([5*dpr,4*dpr]);mctx.strokeStyle='rgba(230,232,240,.75)';mctx.lineWidth=1.5*dpr;mctx.beginPath();mctx.ellipse(PLAT.x*sx,PLAT.y*sy,100*sx,100*sy,0,0,7);mctx.stroke();mctx.restore();
+  mctx.font=(600*1)+' '+(9*dpr)+'px Inter,sans-serif';mctx.fillStyle='#fff';mctx.textAlign='center';mctx.fillText('100 yds',PLAT.x*sx,PLAT.y*sy+100*sy-4*dpr)}
+ for(const A of ACES){const K=KIND[A.t],x=A.x*sx,y=A.y*sy,done=used[A.t]||(A.t==='gold'&&strokes>0),live=avs.includes(A.t)||declared===A.t;
+  if(live){mctx.beginPath();mctx.arc(x,y,R*(1.35+.35*pulse),0,7);mctx.fillStyle=K.css+'55';mctx.fill()}
+  mctx.beginPath();mctx.arc(x,y,R,0,7);mctx.fillStyle=done?'#555':A.t==='plat'?'#1b1d27':K.css;mctx.fill();
+  mctx.lineWidth=1.6*dpr;mctx.strokeStyle=done?'#888':A.t==='plat'?'#e6e8f0':'#1a1405';mctx.stroke();
+  mctx.textAlign='center';mctx.textBaseline='middle';mctx.font='700 '+(R*1.15)+'px serif';mctx.fillStyle=done?'#aaa':A.t==='plat'?'#fff':'#1a1405';mctx.fillText(done?'✕':'♛',x,y+R*.08);
+  if(big){const d=Math.round(d2(ball,A)),t=K.name.toUpperCase()+(done?' · used':' · '+d+' yds');mctx.font='700 '+(10*dpr)+'px Inter,sans-serif';const w=mctx.measureText(t).width+10*dpr,lx=Math.min(mini.width-w/2-2,Math.max(w/2+2,x)),ly=y-R-11*dpr;
+   mctx.fillStyle='rgba(10,12,9,.85)';mctx.fillRect(lx-w/2,ly-8*dpr,w,16*dpr);mctx.strokeStyle=K.css;mctx.lineWidth=1*dpr;mctx.strokeRect(lx-w/2,ly-8*dpr,w,16*dpr);mctx.fillStyle='#fff';mctx.fillText(t,lx,ly)}}
+ mctx.textBaseline='alphabetic'}
+
+// ================= loop =================
+let last=0;
+function loop(t){const dt=Math.min(.033,(t-last)/1000||0);last=t;
+ if(st!=='done'&&st!=='wait'){const sd=OPP&&who==='c'&&P.finished?dt*2.2:dt;if(MPM){mpAcc+=sd;let n=0;while(mpAcc>=1/120&&n++<12){step(1/120);mpAcc-=1/120}if(n>=12)mpAcc=0}else step(sd)}
+ stepParts(dt);
+ camTarget();const k=Math.min(1,dt*(st==='flight'||st==='acedrop'?4:3));for(let i=0;i<3;i++){cam.e[i]+=(camT.e[i]-cam.e[i])*k;cam.c[i]+=(camT.c[i]-cam.c[i])*k}
+ render(t);updateLabels();drawMini();requestAnimationFrame(loop)}
+
+/*MP:START*/
+const MP_URL=(new URLSearchParams(location.search).get('relay'))||'https://golden-ace-relay.onrender.com';
+let mpAcc=0,MPR=Math.random,MPM=false,MPHOST=false,MPSEED=1,MPCODE='',MPME='',MPES=null,MPQ=[],MPWAIT=false,MPPEER=false,MPCOURSE=0;
+function mpRng(){return seeded(MPSEED*31+(HI||0)*7+3)}
+function mpSend(m){if(!MPCODE)return;try{fetch(MP_URL+'/msg?r='+MPCODE+'&me='+MPME,{method:'POST',body:JSON.stringify(m)}).catch(()=>{})}catch(e){}}
+function mpOpen(code,host,cb){MPCODE=code;MPHOST=host;MPME=(host?'h':'g')+Math.random().toString(36).slice(2,7);
+ if(MPES)try{MPES.close()}catch(e){}
+ const es=MPES=new EventSource(MP_URL+'/events?r='+code+'&me='+MPME);
+ es.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}mpGot(m)};
+ es.onerror=()=>{window.__mpErr='connection blocked or service asleep';if(MPM&&MPPEER===false)return;mpStatus('Connection lost. Reconnecting…')};
+ es.onopen=()=>cb&&cb()}
+function mpStatus(t){const b=$('mpMsg');if(b)b.textContent=t;if(MPM)toast(t,2200)}
+function mpGot(m){
+ if(m.t==='peer'){const was=MPPEER;MPPEER=!!m.on;
+  if(MPPEER&&!MPM&&MPHOST){MPSEED=1+Math.floor(Math.random()*99999);mpSend({t:'start',seed:MPSEED,course:MPCOURSE,name:MPNAME});mpBegin(MPCOURSE,'Friend')}
+  if(MPPEER&&MPM&&!was)mpSend({t:'hi',name:MPNAME});
+  if(!MPPEER&&MPM&&was)toast('Your friend left the match.',3000);return}
+ if(m.t==='start'){MPSEED=m.seed;mpBegin(m.course,String(m.name||'Friend').slice(0,12));return}
+ if(m.t==='hi'){OPPNAME=String(m.name||'Friend').slice(0,12);return}
+ if(m.t==='shot'){MPQ.push(m);mpPump();return}
+}
+let MPNAME='Player';
+function mpBegin(ci,nm){MPM=true;MPNAME=MPNAME;$('mp').classList.add('hide');$('end').classList.add('hide');$('intro').classList.add('hide');
+ CAR=null;setCourse(ci);setOpp({n:'Friend',mu:0,sd:1,ga:0,gs:0,pe:0,ce:0,cf:1,pa:.5,pp:0,pw:0,ps:0});OPPNAME=nm||'Friend';MPQ.length=0;MPWAIT=false;startHole(0);ui()}
+function mpPump(){if(!MPM||!MPWAIT)return;
+ const i=MPQ.findIndex(m=>m.hole===HI&&m.n===strokes+1);if(i<0)return;const m=MPQ.splice(i,1)[0];MPWAIT=false;
+ club=m.club;heading=m.hd;declared=m.dec||null;ui();
+ if(declared)popBig(OPPNAME+' declares the '+KIND[declared].name,'','linear-gradient(#fff3a0,#ffc21f 45%,#ff8a00)',1700);
+ const a={ux:Math.cos(m.hd),uy:Math.sin(m.hd),p:m.p,err:0};
+ if(m.fa!=null){a.fixAng=m.fa;a.fixCarry=m.fc}if(m.pa!=null){a.fixPutAng=m.pa;a.fixPutSp=m.ps}
+ later(()=>{whack(m.p);hit(a)},declared?1800:900)}
+function mpLeave(){MPM=false;MPCODE='';MPPEER=false;if(MPES){try{MPES.close()}catch(e){}MPES=null}}
+function mpCode(){const A='ABCDEFGHJKMNPQRSTUVWXYZ';let c='';for(let i=0;i<4;i++)c+=A[Math.floor(Math.random()*A.length)];return c}
+function mpShow(){const b=$('mpBody');$('mp').classList.remove('hide');
+ if(MP_URL.includes('REPLACE-WITH')){b.innerHTML='<p class="m">Online matches are being built. Not switched on yet.</p>';return}
+ b.innerHTML='<p class="m">Your name</p><input id="mpName" maxlength="12" style="width:100%;font-size:18px;padding:10px;text-align:center" value="'+MPNAME.replace(/[^\w ]/g,'')+'"><button id="mpMake" style="width:100%;margin-top:10px">Start a match</button><p class="m" style="margin:10px 0 4px">or join a friend</p><input id="mpJoin" maxlength="4" placeholder="CODE" style="width:100%;font-size:22px;padding:10px;text-align:center;text-transform:uppercase"><button id="mpGo" style="width:100%;margin-top:8px">Join</button><p id="mpMsg" class="m" style="margin-top:10px"></p>';
+ const nm=()=>{MPNAME=($('mpName').value||'Player').trim().slice(0,12)||'Player'};
+ $('mpMake').onclick=()=>{nm();const c=mpCode();MPCOURSE=+(window.__mpCourse||0);$('mpMsg').textContent='Connecting… this can take up to a minute the first time.';clearTimeout(window.__mpT);window.__mpT=setTimeout(()=>{if(!MPPEER&&$('mpMsg'))$('mpMsg').textContent='Still can\'t reach the online service. Error: '+(window.__mpErr||'no answer')},20000);mpOpen(c,true,()=>{clearTimeout(window.__mpT);const link=location.origin+location.pathname+'?join='+c;
+  b.innerHTML='<p class="m">Tell your friend this code</p><div style="font-size:54px;letter-spacing:8px;font-weight:700;margin:6px 0">'+c+'</div><p class="m">Waiting for them to join…</p><button id="mpShare" style="width:100%;margin-top:8px">Send by WhatsApp</button><p id="mpMsg" class="m"></p>';
+  $('mpShare').onclick=()=>{window.open('https://wa.me/?text='+encodeURIComponent('Play me at Golden Ace Golf! Code: '+c+'  '+link),'_blank')}})};
+ $('mpGo').onclick=()=>{nm();const c=($('mpJoin').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==4){$('mpMsg').textContent='Type the 4 letters.';return}
+  $('mpMsg').textContent='Joining…';mpOpen(c,false,()=>{$('mpMsg').textContent='Joined. Waiting for the match to start…';mpSend({t:'hi',name:MPNAME})})}}
+$('mpBtn').onclick=()=>{MPCOURSE=0;mpShow()};
+$('mpBack').onclick=()=>{mpLeave();$('mp').classList.add('hide')};
+{const j=new URLSearchParams(location.search).get('join');if(j&&/^[A-Za-z]{4}$/.test(j))setTimeout(()=>{mpShow();$('mpJoin').value=j.toUpperCase()},300)}
+/*MP:END*/
+
+window.__ga={mp:()=>({MPM,MPQ:MPQ.length,MPWAIT,MPPEER,HI,who,st,strokes,cstrokes:C&&C.strokes,sc:scores.slice(),cpu:cpu.slice(),wind:WIND}),mpOpen,mpGot,mpShow,evl:s=>eval(s),hi:()=>HI,fast:v=>{FAST=v},botShot:()=>{const l=lie();aimAtPin();pickClub();const d=d2(ball,PIN);NOISE=0;if(club==='putter')hit({ux:Math.cos(heading),uy:Math.sin(heading),p:Math.min(1,(d+.35)/30)});else{const r=CLUBS[club].carry*lieMult(club,l);hit({ux:Math.cos(heading),uy:Math.sin(heading),p:Math.min(1,d/r*.95)})}NOISE=1},tune:(k,o)=>Object.assign(OPPS[k],o),noAce:()=>{for(const k in OPPS)OPPS[k].ga=0},dbg:()=>({st,who,strokes,finished,club,declared,ball:{...ball},pin:{...PIN},surf:surface(ball.x,ball.y),shot:shot&&{ev:shot.event,t:shot.t,end:shot.end,dur:shot.dur,carry:shot.carry,decl:shot.declared}}),simCpu:(k,i,n)=>{FAST=true;const out=[];OPP=OPPS[k];for(let r=0;r<n;r++){scores.length=0;cpu.length=0;cpuAce.length=0;cpuMsg.length=0;startHole(i);finished=true;scores[i]=99;switchTo('c');cpu[i]=null;let g=0;cpuTurn();while(cpu[i]==null&&g++<60000){if(st==='cpu')cpuTurn();else step(1/30)}out.push([cpu[i],cpuAce[i]||0,C.strokes])}FAST=false;return out},cpuState:()=>({who,C:{s:C.strokes,f:C.finished},P:{s:P.strokes,f:P.finished}}),setWind:(a,s)=>{WIND={a,s}},setPend:e=>{pend={t0:performance.now(),tl:performance.now(),ph:0,e,sp:1}},pendState:()=>pend,showLie:()=>{showLie()},pop:(a,b,c)=>popBig(a,b,c),swingTo:y=>{swing=y==null?null:{y0:0,y,hist:[]}},pin:()=>({x:PIN.x,y:PIN.y}),exact:t=>{const A=aceOf(t),l=lie(),d=d2(ball,A);const c=[...ORDER].reverse().find(c=>c!=='putter'&&allowed(c,l)&&CLUBS[c].carry*lieMult(c,l)>=d)||'driver';club=c;heading=Math.atan2(A.y-ball.y,A.x-ball.x);NOISE=0;hit({ux:Math.cos(heading),uy:Math.sin(heading),p:d/(CLUBS[c].carry*lieMult(c,l))});NOISE=1},state:()=>({st,strokes,used,goldMissed,declared,av:avail(),ball}),aim:(t,p)=>{const A=aceOf(t)||PIN;heading=Math.atan2(A.y-ball.y,A.x-ball.x);NOISE=0;hit({ux:Math.cos(heading),uy:Math.sin(heading),p});NOISE=1},declare:()=>$('card').onclick(),putt:(x,y)=>{NOISE=0;ball.x=x;ball.y=y;club='putter';const d=d2(ball,PIN);hit({ux:(PIN.x-x)/d,uy:(PIN.y-y)/d,p:(d+.35)/30});NOISE=1},startHole,set:(x,y)=>{ball.x=x;ball.y=y;st='aim';aimAtPin();pickClub();ui()},club:c=>{club=c},look:(t,d=16)=>{const A=aceOf(t);let dx=A.x-TEE.x,dy=A.y-TEE.y,l=Math.hypot(dx,dy);strokes=0;ball.x=A.x-dx/l*d;ball.y=A.y-dy/l*d;st='aim';heading=Math.atan2(dy,dx);ui()}};
+resize();startHole(0);requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
