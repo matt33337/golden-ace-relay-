@@ -73,7 +73,7 @@ html,body{height:100%;background:var(--ink);color:var(--text);font-family:Inter,
 #card.on{background:linear-gradient(160deg,#f3d77a,#b88a1e);color:#1a1405}
 #card.on small{color:#3a2c05}
 #card:disabled{opacity:.35}
-.ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(5,6,4,.72);padding:20px;z-index:6}
+.ov{position:absolute;inset:0;display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;-webkit-overflow-scrolling:touch;background:rgba(5,6,4,.72);padding:20px;z-index:6}
 .ov.hide{display:none}
 #perf{position:absolute;left:10px;top:8px;z-index:3;background:rgba(10,12,9,.82);border:1.5px solid var(--gold);border-radius:10px;padding:4px 10px 5px;font:600 10.5px/1.3 Inter,sans-serif;color:#cfc8b0;pointer-events:none}
 #perf b{display:block;font:700 11.5px Cinzel,serif;color:var(--gold2);letter-spacing:.04em}
@@ -122,7 +122,7 @@ body.prac2 #perf,body.prac2 #card,body.prac2 #arrL,body.prac2 #arrR,body.prac2 #
 #pick button.sv{border-color:#c9ced8}#pick button.pt{border-color:#dfe2f5}
 #pick button:active{background:var(--gold);color:#1a1405}
 #holeinfo{text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer}
-.box{background:#12150f;border:1px solid var(--gold);border-radius:16px;padding:22px 20px;max-width:340px;width:100%;text-align:center}
+.box{margin:auto;flex:none;background:#12150f;border:1px solid var(--gold);border-radius:16px;padding:22px 20px;max-width:340px;width:100%;text-align:center}
 .box h1{font-family:Cinzel,serif;color:var(--gold2);font-size:22px;margin-bottom:10px}
 .box p{color:var(--text);font-size:14px;line-height:1.5;margin-bottom:10px}
 .box p.m{color:var(--muted);font-size:12px}
@@ -1481,6 +1481,7 @@ function mpLeave(){MPM=false;MPFLIP=false;MPRQ=false;MPPRQ=false;MPCODE='';MPPEE
 function mpCode(){const A='ABCDEFGHJKMNPQRSTUVWXYZ';let c='';for(let i=0;i<4;i++)c+=A[Math.floor(Math.random()*A.length)];return c}
 function mpSavedName(){try{return localStorage.getItem('gag_name')||''}catch(e){return ''}}
 function mpShow(){const b=$('mpBody');$('mp').classList.remove('hide');
+ if(location.protocol==='https:'&&!/(^|\.)goldenacegolf\.com$|\.github\.io$|^localhost$/.test(location.hostname)){b.innerHTML='<p class="m">Online matches do not work in this preview. Open the game at<br><b>matt33337.github.io/golden-ace-relay-</b><br>in Safari to play a friend.</p>';return}
  if(MP_URL.includes('REPLACE-WITH')){b.innerHTML='<p class="m">Online matches are being built. Not switched on yet.</p>';return}
  b.innerHTML='<p class="m">Your name</p><input id="mpName" maxlength="12" placeholder="Your name" autocomplete="off" style="width:100%;font-size:18px;padding:10px;text-align:center" value="'+mpSavedName().replace(/[^\w ]/g,'')+'"><p class="m" style="margin:10px 0 4px">Course (you choose)</p><select id="mpCourse" style="width:100%;font-size:16px;padding:10px">'+COURSES.map((c,i)=>(!c.prac&&carUnlocked(i))?'<option value="'+i+'">'+c.name+'</option>':'').join('')+'</select><button id="mpMake" style="width:100%;margin-top:10px">Start a match</button><p class="m" style="margin:10px 0 4px">or join a friend</p><input id="mpJoin" maxlength="4" placeholder="CODE" style="width:100%;font-size:22px;padding:10px;text-align:center;text-transform:uppercase"><button id="mpGo" style="width:100%;margin-top:8px">Join</button><p id="mpMsg" class="m" style="margin-top:10px"></p>';
  $('mpName').onfocus=function(){const t=this;setTimeout(()=>{try{t.select();t.setSelectionRange(0,99)}catch(e){}},0)};
