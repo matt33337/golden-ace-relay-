@@ -3,6 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Golden Ace">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#0f1d14">
 <title>Golden Ace Golf – Test: vs computer</title>
 <meta name="claude:search" content="A golf game where you can declare a one-shot Golden, Silver or Platinum Ace target and swing for a hole-in-one. Hold and pull down to swing, aim, pick a club. This test version has straighter shots, a first-time swing guide and a second Links course. Looks like a mobile golf game in dark green and gold.">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;600;700&family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
@@ -103,7 +108,7 @@ html,body{height:100%;background:var(--ink);color:var(--text);font-family:Inter,
 #coach u{position:absolute;right:9px;top:5px;text-decoration:none;font:700 16px/1 Inter,sans-serif;opacity:.6}
 #coach b{font-weight:800}#coach:after{content:'';position:absolute;right:42px;bottom:-138px;width:3px;height:138px;background:linear-gradient(#f3d77a,rgba(243,215,122,.2))}
 #coach.hide{display:none}#mp.hide{display:none!important}
-#courses button:nth-child(3){display:none}
+#courses button:nth-child(3){display:none}#resBtn.hide,#a2hs.hide{display:none!important}
 .stp .sh{font:700 16px Cinzel,serif;color:var(--gold2);margin:4px 0 8px;text-align:center}.stp.hide{display:none}#modes{display:grid;gap:8px;margin:4px 0 12px}#modes button{font:700 15px Cinzel,serif;padding:13px 8px;border-radius:12px;border:1px solid #3d4a35;background:#1b2317;color:var(--text)}#modes button small{display:block;font:500 11px Inter,sans-serif;color:#bdb596;margin-top:3px}#opps{grid-template-columns:1fr 1fr!important}#opps button[data-o=none]{display:none}#courses{grid-template-columns:1fr!important}#courses button{padding:14px 6px!important}
 body.prac2 #perf,body.prac2 #card,body.prac2 #arrL,body.prac2 #arrR,body.prac2 #coach,body.prac2 #vsbar,body.prac2 #labels,body.prac2 #hint,body.prac2 #guide,body.prac2 .r>div:first-child{display:none!important}
 #pracbar{position:absolute;left:10px;top:56px;z-index:5;display:none;gap:6px;flex-wrap:wrap;max-width:62%}body.prac2 #pracbar{display:flex}#pracbar button{font:700 11.5px Inter;padding:7px 10px;border-radius:9px;border:1px solid rgba(243,215,122,.6);background:rgba(10,12,9,.8);color:#f3d77a}
@@ -231,13 +236,13 @@ table.sc .ace{color:var(--gold2);font-weight:700}
       <div id="dots" style="display:none"><i class="on"></i><i></i><i></i></div>
       <div id="nav" style="display:none"><button id="skip" class="ghost">Skip</button><button id="nxt">Next</button></div>
       <div id="startpart">
-      <div class="stp" id="st1"><button id="resBtn" class="carbtn hide" style="margin-bottom:8px">▶ Resume your round<small id="resSm"></small></button><button id="careerBtn" class="carbtn">🏆 Career<small>10 rounds · beat the World No. 1</small></button><button id="mpBtn" class="carbtn" style="margin-top:8px">👥 Play a friend<small>online · share a 4-letter code</small></button><p class="m" style="text-align:center;margin:0 0 4px">or play a single round</p><h2 class="sh">1. Choose your course</h2>
+      <div class="stp" id="st1"><h2 class="sh">What do you want to do?</h2>
+       <button id="resBtn" class="carbtn hide" style="margin-bottom:8px">▶ Resume your round<small id="resSm"></small></button>
+       <div id="modes"><button data-m="solo">Play a round<small>Just you · nine holes</small></button><button id="dailyBtn">📅 Daily challenge<small id="dailySm">Same course and wind for everyone today</small></button><button data-m="vs">Head to head<small>Take turns against a golfer · four levels</small></button><button id="mpBtn">👥 Play a friend<small>Online · share a 4-letter code</small></button><button id="careerBtn">🏆 Career<small>10 rounds · beat the World No. 1</small></button><button data-m="prac">Practice range<small>Unlimited shots · no score</small></button></div><p id="a2hs" class="m hide" style="text-align:center">Tip: tap the Share button in Safari, then <b>Add to Home Screen</b> to play full screen. <a href="#" id="a2x" style="color:var(--gold2)">Got it</a></p></div>
+      <div class="stp hide" id="st2"><h2 class="sh">Choose your course</h2>
        <div id="courses"></div>
-       <button id="s1n">Next</button></div>
-      <div class="stp hide" id="st2"><h2 class="sh">2. How do you want to play?</h2>
-       <div id="modes"><button data-m="solo">Play a round<small>Just you · nine holes</small></button><button data-m="vs">Head to head<small>Take turns against a golfer · four levels</small></button><button data-m="prac">Practice range<small>Unlimited shots · no score</small></button></div>
-       <button class="ghost" data-b="1">Back</button></div>
-      <div class="stp hide" id="st3"><h2 class="sh">3. Choose your opponent</h2>
+       <button id="s2n">Next</button><button class="ghost" data-b="1">Back</button></div>
+      <div class="stp hide" id="st3"><h2 class="sh">Choose your opponent</h2>
        <p class="m" style="margin-bottom:6px">You take turns. Furthest from the hole plays next.</p>
        <div id="opps"></div>
        <button id="s3n">Next</button><button class="ghost" data-b="2">Back</button></div>
@@ -268,7 +273,7 @@ table.sc .ace{color:var(--gold2);font-weight:700}
       <p id="endP"></p>
       <div id="vs"></div>
       <div id="card2"></div>
-      <button id="next">Next hole</button>
+      <button id="next">Next hole</button><button class="ghost" id="mpLeaveEnd" style="display:none">Back to menu</button>
     </div>
   </div>
 </div>
@@ -377,7 +382,7 @@ const WORLD={"heath":[{"par":4,"W":200,"H":377,"tee":{"x":92,"y":362},"pin":{"x"
 {name:'The Grand Finale',tag:'The best holes in the world',trees:70,side:30,windMax:13,fog:'#cbe0ea',apron:'#365f2a',leaf:['#21451d','#2c5826','#1a3a1a'],holes:WORLD.grand}
 ].forEach(c=>COURSES.push(c));
 /*WORLD:END*/
-let HOLES=PARKLAND,COURSE=COURSES[0],CAR=null,CARWIN=false;
+let HOLES=PARKLAND,COURSE=COURSES[0],CAR=null,CARWIN=false,DAILY=null;
 const PN=k=>k==='plat'?'<small class="w">Outside 100 yds only</small>':'';
 const PAYOFF={gold:'Instant hole-in-one',silver:'Instant eagle',plat:'Score 0 for the hole'};
 const KIND={
@@ -642,7 +647,7 @@ let st,ball,prev,club,declared,used,goldMissed,strokes,shot,finished,heading,tra
 const GNAMES=['Tiger','Rory','Jordan','Scottie','Jon','Brooks','Phil','Collin','Xander','Viktor','Justin','Bryson','Patrick','Tommy','Hideki','Ludvig','Nelly','Lydia','Annika','Seve'];let OPPNAME='Rory';
 function pickName(){let n;do{n=GNAMES[Math.floor(Math.random()*GNAMES.length)]}while(n===OPPNAME);OPPNAME=n}
 let celebA=null,who='p',P={},C={},lastHonour='p',pend2=null,FAST=false,epoch=0;
-function startHole(i){setTimeout(()=>saveRound(HI),0);if(OPP&&CAR==null&&!MPM&&(i===roundStart||!OPPNAME))pickName();popQ.length=0;who='p';epoch++;pend2=null;
+function startHole(i){setTimeout(()=>saveRound(HI),0);{const l=$('mpLeaveEnd');if(l)l.style.display='none'}if(OPP&&CAR==null&&!MPM&&(i===roundStart||!OPPNAME))pickName();popQ.length=0;who='p';epoch++;pend2=null;
  loadHole(i);newWind();if(COURSE.prac){OPP=null;pracWindApply()}buildGround();buildMini();
  ball={x:TEE.x,y:TEE.y,h:0,vx:0,vy:0};prev={x:ball.x,y:ball.y};
  parts=[];pillar=0;celebT=-1;WIN=null;celebA=null;$('banner').classList.remove('go');
@@ -652,7 +657,7 @@ function startHole(i){setTimeout(()=>saveRound(HI),0);if(OPP&&CAR==null&&!MPM&&(
  let msg=`Hole ${i+1}. Par ${PAR}, ${LEN} yards. Golden Ace ${Math.round(d2(TEE,ACE))} yards out.`;
  if(SILV)msg+=' Silver Ace in the lake on the '+(SILV.x>TEE.x?'right':'left')+': declare it from anywhere on the hole. One attempt.';if(PLAT)msg+=' Platinum Ace left of the green: declare it from anywhere outside 100 yards.';
  if(COURSE.prac){$('holeinfo').textContent=HO.nm+' · no score';toast(HO.prac==='putt'?'Putting green. Unlimited putts, no score.':'Driving range. Unlimited shots, any club.',2500)}else toast(msg,SILV||PLAT?5500:3200);
- if(OPP){let h='p';if(MPM&&i===roundStart)h=MPHOST?'p':'c';else if(i>roundStart&&scores[i-1]!=null&&cpu[i-1]!=null)h=scores[i-1]<cpu[i-1]?'p':scores[i-1]>cpu[i-1]?'c':lastHonour;lastHonour=h;initC();
+ if(OPP){let h='p';if(MPM&&i===roundStart)h=(MPHOST!==MPFLIP)?'p':'c';else if(i>roundStart&&scores[i-1]!=null&&cpu[i-1]!=null)h=scores[i-1]<cpu[i-1]?'p':scores[i-1]>cpu[i-1]?'c':lastHonour;lastHonour=h;initC();
   if(h==='c'){st='wait';ui();later(()=>{switchTo('c');cpuTurn()},1600)}}
 }
 // which declaration cards can be played right now (rules: Golden from the tee only; Silver/Platinum independent, one attempt each;
@@ -674,7 +679,7 @@ function pickClub(){
  for(const c of ok)if(CLUBS[c].carry*lieMult(c,l)>=d*0.92)club=c;
 }
 function totalVsPar(){let t=0;scores.forEach((s,i)=>{if(s!=null)t+=s-HOLES[i].par});return t===0?'E':(t>0?'+'+t:''+t)}
-function ui(){
+function ui(){saveSnap();
  $('strokes').textContent=who==='p'?strokes:P.strokes;$('total').textContent=totalVsPar();
  const l=lie(),dpin=d2(ball,PIN);let t=NAME[l]+' · '+(l==='green'?Math.max(1,Math.round(dpin*3))+' ft':Math.round(dpin)+' yds')+' to pin';
  const av=avail();
@@ -723,7 +728,7 @@ const RIMH=WALL*(1-ND)+.9,FLOORH=.75;let dropT=0,dropB=0;
 function clunk(v=1){buzz([40,50,40,50,120]);tone(170,55,.24,.55*v,'square');tone(90,45,.34,.6*v,'sine');tone(1250,880,.38,.11*v,'triangle',.005);tone(1870,1500,.3,.06*v,'sine',.012)}
 function plop(){buzz(25);tone(900,500,.05,.25,'triangle',.1);tone(320,110,.18,.35,'sine',.16)}
 function whack(p){buzz(club==='putter'?8:Math.round(12+p*20));if(club==='putter')tone(1400,700,.05,.15+.2*p,'triangle');else{tone(200,60,.12,.5*p+.1,'square');tone(2500,900,.05,.2,'triangle')}}
-const SHARE_URL='https://claude.ai/artifact/8iuzkVvucLgM2GmDTvbZCs';let SCORE_TXT='';
+const SHARE_URL=(/(^|\.)goldenacegolf\.com$|\.github\.io$/.test(location.hostname))?location.origin+location.pathname:'https://matt33337.github.io/golden-ace-relay-/';let SCORE_TXT='';
 function wireShare(){
  document.querySelectorAll('#card2 [data-wa]').forEach(a=>a.href='https://wa.me/?text='+encodeURIComponent(SCORE_TXT+' '+SHARE_URL));
  document.querySelectorAll('#card2 [data-share]').forEach(b=>b.onclick=async()=>{
@@ -756,6 +761,7 @@ function cpuPlay(i){const h=HOLES[i],o=OPP,par=h.par;let msg='',ace=null,sc=null
  else msg=({gold:'Golden Ace!',silver:'Silver Ace!',plat:'Platinum Ace!'})[ace]+' Scores '+sc;
  cpu[i]=sc;cpuAce[i]=ace;return msg}
 const cpuMsg=[];
+function cpuQuick(){let m,t=0;do{m=cpuPlay(HI);t++}while(C.strokes>0&&cpuAce[HI]&&t<40);if(C.strokes>0){const sc=Math.max(cpu[HI],C.strokes+1);cpu[HI]=sc;cpuAce[HI]=null;m=lbl(sc,PAR)+' ('+sc+')'}cpuMsg[HI]=m}
 function vsTotals(){let y=0,c=0;scores.forEach((v,i)=>{if(v!=null&&cpu[i]!=null){y+=v-HOLES[i].par;c+=cpu[i]-HOLES[i].par}});return[y,c]}
 const sg=n=>n===0?'E':(n>0?'+'+n:''+n);
 let vsLast='';function vsHud(){const el=$('vsbar');if(!OPP){if(el.style.display!=='none')el.style.display='none';return}
@@ -766,10 +772,10 @@ function matchHTML(){const[y,c]=vsTotals(),d=c-y;return '<div class="vsres">'+(d
 const _D={pw:.6,ps:.5};
 const mix=(a,b,t)=>{const o={};new Set([...Object.keys(a),...Object.keys(b)]).forEach(k=>{const x=a[k]??_D[k],y=b[k]??_D[k];o[k]=typeof x==='number'?x+(y-x)*t:x});return o};
 const BOSS={mu:-1.2,sd:.5,ga:1,gs:.68,pe:.05,ce:.02,cf:1,pa:.5,pp:.03,pw:1,ps:1};
-const LAD=[OPPS.rookie,mix(OPPS.rookie,OPPS.club,.6),OPPS.club,mix(OPPS.club,OPPS.pro,.65),OPPS.pro,mix(OPPS.pro,OPPS.legend,.6),OPPS.legend,mix(OPPS.legend,BOSS,.45),mix(OPPS.legend,BOSS,.72),BOSS];
+const LAD=[mix(OPPS.rookie,OPPS.club,.45),mix(OPPS.rookie,OPPS.club,.85),mix(OPPS.club,OPPS.pro,.15),mix(OPPS.club,OPPS.pro,.65),OPPS.pro,mix(OPPS.pro,OPPS.legend,.6),OPPS.legend,mix(OPPS.legend,BOSS,.45),mix(OPPS.legend,BOSS,.72),BOSS];
 const CAR_OPP=[
- {n:'Gerry Holt',t:'Weekend golfer',c:0,wind:.6,fw:1.1,gr:1.1,sl:.8},
- {n:'Nina Baxter',t:'Club champion',c:3,wind:.7,fw:1.05,gr:1.05,sl:.85},
+ {n:'Gerry Holt',t:'Weekend golfer',c:0,wind:.65,fw:1.06,gr:1.06,sl:.85},
+ {n:'Nina Baxter',t:'Club champion',c:3,wind:.75,fw:1.03,gr:1.03,sl:.9},
  {n:'Colin Reed',t:'County player',c:1,wind:.85,fw:1,gr:1,sl:.9},
  {n:'Sofia Marin',t:'Rising amateur',c:4,wind:.9,fw:1,gr:1,sl:1},
  {n:'Hugo Lindqvist',t:'Tour rookie',c:5,wind:1,fw:.97,gr:.97,sl:1},
@@ -880,7 +886,7 @@ function cpuAceWin(A){shot.done=true;const sc=A.t==='gold'?1:A.t==='silver'?PAR-
  popBig(OPPNAME+' hits the '+KIND[A.t].name+'!','Scores '+sc,'linear-gradient(#fff3a0,#ffc21f 45%,#ff8a00)',2200);celebA=A;burst(A.x,ACE_H+.6,A.y,110,12,1.4);
  cpuFinish(sc,A.t,KIND[A.t].name+'! Scores '+sc,2600)}
 let WIND={a:0,s:0},pend=null;
-function newWind(){const mx=(COURSE.windMax||10)*(CAR!=null?CAR_OPP[CAR].wind:1);{const R=MPM?mpRng():Math.random;WIND={a:R()*Math.PI*2,s:Math.round(mx*Math.pow(R(),.85))}};$('wt').textContent=WIND.s<1?'Calm':WIND.s+' mph'}
+function newWind(){const mx=(COURSE.windMax||10)*(CAR!=null?CAR_OPP[CAR].wind:1);{const R=(MPM||DAILY!=null)?mpRng():Math.random;WIND={a:R()*Math.PI*2,s:Math.round(mx*Math.pow(R(),.85))}};$('wt').textContent=WIND.s<1?'Calm':WIND.s+' mph'}
 function pendTick(){if(!pend)return;const n=performance.now(),dt=Math.min(.05,(n-pend.tl)/1000);pend.tl=n;
  if(n-pend.t0>250)pend.ph+=dt*pend.sp*.8*(1+.1*swingPower());
  pend.e=-Math.cos(2*Math.PI*pend.ph);$('pend').lastChild.lastChild.style.left=(50+pend.e*48)+'%';requestAnimationFrame(pendTick)}
@@ -975,9 +981,9 @@ function endHoleReal(score,title,sub,text,delay=1600){
  setTimeout(()=>{
   $('endT').textContent=title;$('sub').textContent=sub;{const[y,c]=vsTotals();$('vs').style.display=OPP?'block':'none';if(OPP)$('vs').innerHTML='<b>'+OPPNAME+':</b> '+cpuMsg[HI]+'<br>Match: You '+sg(y)+' · '+OPPNAME+' '+sg(c)}$('big').textContent=score;$('endP').textContent=text;
   const last=HI===HOLES.length-1;
-  if(last&&CAR!=null){carEnd()}else if(last){let tp=0,ts=0;$('card2').innerHTML='<table class="sc"><tr><th>HOLE</th><th>PAR</th><th>YOU</th>'+(OPP?'<th>'+OPPNAME.toUpperCase()+'</th>':'')+'</tr>'+HOLES.map((h,i)=>{if(scores[i]!=null){tp+=h.par;ts+=scores[i]}return`<tr><td>${i+1}</td><td>${h.par}</td><td class="${aceLog[i]?'ace':''}">${scores[i]??'–'}${aceLog[i]?' ★':''}</td>${OPP?`<td class="${cpuAce[i]?'ace':''}">${cpu[i]??'–'}${cpuAce[i]?' ★':''}</td>`:''}</tr>`}).join('')+`<tr><th>TOTAL</th><th>${tp}</th><th>${ts} (${totalVsPar()})</th>${OPP?'<th>'+sg(vsTotals()[1])+'</th>':''}</tr></table>`+(roundStart===0?(()=>{let pb=null;try{pb=+localStorage.getItem('gag_pb')||null;if(pb==null||ts<pb){localStorage.setItem('gag_pb',ts)}}catch(e){}const nb=pb==null||ts<pb;return '<div class="pbline">'+(ts===PERFECT?'🏆 PERFECT ROUND! You shot '+PERFECT+'.':'You shot '+ts+'. The perfect round is '+PERFECT+'.')+'<br>'+(nb?'New personal best!':'Personal best: '+pb)+'</div>'})():'<div class="pbline">Practice round. Start at hole 1 to chase the perfect '+PERFECT+'.</div>');$('next').textContent='Play again';if(OPP)$('card2').insertAdjacentHTML('afterbegin',matchHTML());
+  if(last&&CAR!=null){carEnd()}else if(last){let tp=0,ts=0;$('card2').innerHTML='<table class="sc"><tr><th>HOLE</th><th>PAR</th><th>YOU</th>'+(OPP?'<th>'+OPPNAME.toUpperCase()+'</th>':'')+'</tr>'+HOLES.map((h,i)=>{if(scores[i]!=null){tp+=h.par;ts+=scores[i]}return`<tr><td>${i+1}</td><td>${h.par}</td><td class="${aceLog[i]?'ace':''}">${scores[i]??'–'}${aceLog[i]?' ★':''}</td>${OPP?`<td class="${cpuAce[i]?'ace':''}">${cpu[i]??'–'}${cpuAce[i]?' ★':''}</td>`:''}</tr>`}).join('')+`<tr><th>TOTAL</th><th>${tp}</th><th>${ts} (${totalVsPar()})</th>${OPP?'<th>'+sg(vsTotals()[1])+'</th>':''}</tr></table>`+(DAILY!=null?dailyDone(ts):roundStart===0?(()=>{let pb=null;try{pb=+localStorage.getItem('gag_pb')||null;if(pb==null||ts<pb){localStorage.setItem('gag_pb',ts)}}catch(e){}const nb=pb==null||ts<pb;return '<div class="pbline">'+(ts===PERFECT?'🏆 PERFECT ROUND! You shot '+PERFECT+'.':'You shot '+ts+'. The perfect round is '+PERFECT+'.')+'<br>'+(nb?'New personal best!':'Personal best: '+pb)+'</div>'})():'<div class="pbline">Practice round. Start at hole 1 to chase the perfect '+PERFECT+'.</div>');$('next').textContent=MPM?'Rematch':'Play again';{const l=$('mpLeaveEnd');if(l)l.style.display=MPM?'block':'none'};if(OPP)$('card2').insertAdjacentHTML('afterbegin',matchHTML());
    if(roundStart===0){const names={gold:'Golden',silver:'Silver',plat:'Platinum'},cnt={};aceLog.forEach(a=>{if(a)cnt[a]=(cnt[a]||0)+1});const aces=Object.keys(cnt).map(k=>cnt[k]+' '+names[k]).join(', ');
-    SCORE_TXT=OPP?(vsTotals()[1]-vsTotals()[0]>0?'I beat '+OPPNAME+' ('+OPP.n+' level) by '+(vsTotals()[1]-vsTotals()[0])+' on Golden Ace Golf (I shot '+ts+'). Can you?':OPPNAME+' ('+OPP.n+' level) got me on Golden Ace Golf. Can you beat them?'):ts===PERFECT?'I shot the PERFECT ROUND ('+ts+') on Golden Ace Golf! Can you match me?':'I shot '+ts+' ('+totalVsPar()+') on Golden Ace Golf'+(aces?' with '+aces+' Ace'+(Object.values(cnt).reduce((a,b)=>a+b,0)>1?'s':''):'')+'. The perfect round is '+PERFECT+'. Can you beat me?';
+    SCORE_TXT=DAILY!=null?dailyTxt(ts):MPM?mpTxt(ts):OPP?(vsTotals()[1]-vsTotals()[0]>0?'I beat '+OPPNAME+' ('+OPP.n+' level) by '+(vsTotals()[1]-vsTotals()[0])+' on Golden Ace Golf (I shot '+ts+'). Can you?':OPPNAME+' ('+OPP.n+' level) got me on Golden Ace Golf. Can you beat them?'):ts===PERFECT?'I shot the PERFECT ROUND ('+ts+') on Golden Ace Golf! Can you match me?':'I shot '+ts+' ('+totalVsPar()+') on Golden Ace Golf'+(aces?' with '+aces+' Ace'+(Object.values(cnt).reduce((a,b)=>a+b,0)>1?'s':''):'')+'. The perfect round is '+PERFECT+'. Can you beat me?';
     $('card2').insertAdjacentHTML('beforeend','<div class="sharerow"><button class="ghost" data-share>Share my score</button><a class="wa" target="_blank" rel="noopener" data-wa>WhatsApp</a></div>');wireShare()}}
   else{$('card2').innerHTML='';$('next').textContent='Next hole'}
   $('end').querySelector('.box').classList.toggle('acebox',!!WIN);
@@ -985,6 +991,7 @@ function endHoleReal(score,title,sub,text,delay=1600){
 }
 function endHole(score,title,sub,text,delay=1600){
  if(!OPP||C.finished){endHoleReal(score,title,sub,text,delay);return}
+ if(!MPM&&WIN&&CAR==null||!MPM&&WIN&&CAR!=null){cpuQuick();C.finished=true;endHoleReal(score,title,sub,text,delay);return}
  st='done';finished=true;scores[HI]=score;ui();
  pend2={a:[score,title,sub,text,delay],t:performance.now()};
  later(()=>{$('banner').classList.remove('go');switchTo('c');cpuTurn()},WIN?4600:1400);
@@ -1036,11 +1043,11 @@ function stepParts(dt){
  for(const q of parts){q.vy-=9.8*dt*.35;q.vx*=.985;q.vz*=.985;q.vy*=.985;q.x+=q.vx*dt;q.y+=q.vy*dt;q.z+=q.vz*dt;q.life-=dt;q.r+=dt*8;if(q.y<.05){q.y=.05;q.vx=q.vz=q.vy=0}}
  parts=parts.filter(q=>q.life>0);
 }
-$('next').onclick=()=>{$('end').classList.add('hide');if(CAR!=null&&HI===HOLES.length-1){carNext();return}if(HI===HOLES.length-1){scores.length=0;aceLog.length=0;cpu.length=0;cpuAce.length=0;cpuMsg.length=0;roundStart=0;perfLost=false;startHole(0)}else startHole(HI+1)};
+$('next').onclick=()=>{if(MPM&&HI===HOLES.length-1){mpRematch();return}$('end').classList.add('hide');if(CAR!=null&&HI===HOLES.length-1){carNext();return}if(HI===HOLES.length-1){scores.length=0;aceLog.length=0;cpu.length=0;cpuAce.length=0;cpuMsg.length=0;roundStart=0;perfLost=false;startHole(0)}else startHole(HI+1)};
 function buildPick(){$('pick').innerHTML=HOLES.map((h,i)=>'<button data-i="'+i+'" class="'+(h.silver?'sv':h.plat?'pt':'')+'">'+(i+1)+'<small>Par '+h.par+(h.silver?' · Silver':h.plat?' · Plat':'')+'</small></button>').join('');
 document.querySelectorAll('#pick button').forEach(b=>b.onclick=()=>{scores.length=0;aceLog.length=0;cpu.length=0;cpuAce.length=0;cpuMsg.length=0;roundStart=+b.dataset.i;perfLost=false;$('end').classList.add('hide');$('intro').classList.add('hide');startHole(+b.dataset.i);ui()})}
 function carMod(h){const r=CAR_OPP[CAR];return Object.assign({},h,{fww:h.fww*r.fw,green:Object.assign({},h.green,{rx:h.green.rx*r.gr,ry:h.green.ry*r.gr}),slope:{x:h.slope.x*r.sl,y:h.slope.y*r.sl}})}
-function setCourse(n){COURSE=COURSES[n];HOLES=COURSE.holes;if(CAR!=null)HOLES=HOLES.map(carMod);PERFECT=HOLES.reduce((a,h,i)=>a+holeMin(i),0);
+function setCourse(n){DAILY=null;COURSE=COURSES[n];HOLES=COURSE.holes;if(CAR!=null)HOLES=HOLES.map(carMod);PERFECT=HOLES.reduce((a,h,i)=>a+holeMin(i),0);
  COL.fog=hex(COURSE.fog);COL.apron=hex(COURSE.apron);COL.leaf1=hex(COURSE.leaf[0]);COL.leaf2=hex(COURSE.leaf[1]);COL.leaf3=hex(COURSE.leaf[2]);
  scores.length=0;aceLog.length=0;cpu.length=0;cpuAce.length=0;cpuMsg.length=0;roundStart=0;perfLost=false;
  document.querySelectorAll('#courses button').forEach(b=>b.classList.toggle('on',+b.dataset.c===n));
@@ -1053,12 +1060,12 @@ function buildCourses(){$('courses').innerHTML=COURSES.map((c,i)=>carUnlocked(i)
 buildCourses();
 $('opps').innerHTML='<button data-o="none" class="on">Practice<small>Just you</small></button>'+Object.keys(OPPS).map(k=>'<button data-o="'+k+'">'+OPPS[k].n+'<small>'+OPPS[k].tag+'</small></button>').join('');
 document.querySelectorAll('#opps button').forEach(b=>b.onclick=()=>setOpp(b.dataset.o==='none'?null:b.dataset.o));
-$('s1n').onclick=()=>showStep(2);
-document.querySelectorAll('#modes button').forEach(b=>b.onclick=()=>{MODE=b.dataset.m;CAR=null;
+document.querySelectorAll('#modes button[data-m]').forEach(b=>b.onclick=()=>{if(MPM)mpLeave();MODE=b.dataset.m;CAR=null;
  if(MODE==='prac'){setCourse(2);setOpp(null);$('intro').classList.add('hide');startHole(0);ui();return}
- setCourse(CHO);
- if(MODE==='vs'){setOpp('club');showStep(3)}else{setOpp(null);back4='st2';$('st4h').textContent='Ready to play';toSlides()}});
-$('s3n').onclick=()=>{back4='st3';$('st4h').textContent='4. Ready to play';toSlides()};
+ showStep(2)});
+$('s2n').onclick=()=>{CAR=null;setCourse(CHO);
+ if(MODE==='vs'){setOpp('club');showStep(3)}else{setOpp(null);back4='st2';$('st4h').textContent='Ready to play';toSlides()}};
+$('s3n').onclick=()=>{back4='st3';$('st4h').textContent='Ready to play';toSlides()};
 document.querySelectorAll('.stp [data-b]').forEach(b=>b.onclick=()=>{const t=b.dataset.b;showStep(t==='back4'?back4.slice(2):t)});
 buildPick();
 let slide=0;const SL=document.querySelectorAll('.sl'),DT=document.querySelectorAll('#dots i');
@@ -1072,7 +1079,7 @@ $('holeinfo').onclick=()=>{if(st==='flight'||st==='roll'||st==='sink'||st==='ace
 // ================= career mode: screens =================
 const carCond=r=>[['Wind',r.wind<.8?'Light':r.wind<1.05?'Moderate':r.wind<1.2?'Strong':'Gale force'],['Fairways',r.fw>=1.05?'Generous':r.fw>=.97?'Standard':r.fw>=.9?'Tight':'Very tight'],['Greens',r.gr>=1.05?'Large':r.gr>=.97?'Standard':r.gr>=.9?'Small':'Tiny'],['Slopes',r.sl<=.85?'Gentle':r.sl<=1.05?'Standard':r.sl<=1.25?'Steep':'Brutal']];
 function carHide(){['career','carcard','carpause'].forEach(id=>$(id).classList.add('hide'))}
-function openCareer(){const d=careerSave.done;carHide();$('intro').classList.add('hide');$('end').classList.add('hide');
+function openCareer(){if(MPM)mpLeave();const d=careerSave.done;carHide();$('intro').classList.add('hide');$('end').classList.add('hide');
  const n=d.filter(x=>x!=null).length,tot=d.reduce((a,m)=>a+(m!=null?carStars(m):0),0);
  $('carsub').innerHTML=n>=10?'🏆 <b>Career complete.</b> You beat the World No. 1.':'Beat each golfer over nine holes. <b>'+n+'/10</b> cleared · <b>'+tot+'</b> ★';
  $('carlist').innerHTML=CAR_OPP.map((r,i)=>{const un=i===0||d[i-1]!=null,dn=d[i]!=null,nx=un&&!dn;
@@ -1388,41 +1395,77 @@ function loop(t){const dt=Math.min(.033,(t-last)/1000||0);last=t;
 /*RESUME:START*/
 const RKEY='gag_round';
 function clearRound(){try{localStorage.removeItem(RKEY)}catch(e){}}
-function saveRound(hi){try{if(MPM||COURSE.prac||hi==null||!$('intro').classList.contains('hide'))return;
- localStorage.setItem(RKEY,JSON.stringify({v:1,t:Date.now(),c:COURSES.indexOf(COURSE),car:CAR,opp:OPP,on:OPPNAME,hi:hi,rs:roundStart,sc:scores.slice(0,hi),ace:aceLog.slice(0,hi),cpu:cpu.slice(0,hi),ca:cpuAce.slice(0,hi),cm:cpuMsg.slice(0,hi),pl:perfLost,lh:lastHonour}))}catch(e){}}
-function readRound(){try{const r=JSON.parse(localStorage.getItem(RKEY));if(!r||r.v!==1||Date.now()-r.t>7*864e5||!COURSES[r.c]||!(r.hi>=0))return null;return r}catch(e){return null}}
+function saveRound(hi){try{if(MPM||COURSE.prac||hi==null||!$('intro').classList.contains('hide'))return;snapKey='';
+ localStorage.setItem(RKEY,JSON.stringify({v:1,t:Date.now(),c:COURSES.indexOf(COURSE),car:CAR,dy:DAILY,opp:OPP,on:OPPNAME,hi:hi,rs:roundStart,sc:scores.slice(0,hi),ace:aceLog.slice(0,hi),cpu:cpu.slice(0,hi),ca:cpuAce.slice(0,hi),cm:cpuMsg.slice(0,hi),pl:perfLost,lh:lastHonour}))}catch(e){}}
+function readRound(){try{const r=JSON.parse(localStorage.getItem(RKEY));if(!r||r.v!==1||Date.now()-r.t>7*864e5||!COURSES[r.c]||!(r.hi>=0)||(r.dy!=null&&r.dy!==dayNum()))return null;return r}catch(e){return null}}
 function resumeRound(){const r=readRound();if(!r)return;
- CAR=r.car;setCourse(r.c);setOpp(r.opp);OPPNAME=r.on||OPPNAME;
+ CAR=r.car;setCourse(r.c);if(r.dy!=null){DAILY=r.dy;MPSEED=r.dy+1000}setOpp(r.opp);OPPNAME=r.on||OPPNAME;
  [[scores,r.sc],[aceLog,r.ace],[cpu,r.cpu],[cpuAce,r.ca],[cpuMsg,r.cm]].forEach(([a,b])=>{a.length=0;(b||[]).forEach((v,i)=>{a[i]=v})});
  roundStart=r.rs||0;perfLost=!!r.pl;lastHonour=r.lh||'p';
- $('end').classList.add('hide');$('intro').classList.add('hide');startHole(Math.min(r.hi,HOLES.length-1));ui()}
+ $('end').classList.add('hide');$('intro').classList.add('hide');startHole(Math.min(r.hi,HOLES.length-1));
+ if(r.snap&&r.snap.h===HI){const z=r.snap;epoch++;ball={x:z.b.x,y:z.b.y,h:0,vx:0,vy:0};prev={x:z.b.x,y:z.b.y};strokes=z.s;used=z.u;goldMissed=z.g;declared=null;shot=null;finished=false;trail=[];who='p';if(OPP&&z.C)C=z.C;st='aim';aimAtPin();pickClub();ui();snapCam()}
+ ui()}
 function showResume(){const r=readRound(),b=$('resBtn');if(!b)return;if(!r){b.classList.add('hide');return}
- $('resSm').textContent=COURSES[r.c].name+' · hole '+(r.hi+1)+' of '+COURSES[r.c].holes.length+(r.car!=null?' · career round '+(r.car+1):r.opp?' · vs '+(r.on||r.opp.n):'');b.classList.remove('hide')}
+ $('resSm').textContent=COURSES[r.c].name+' · hole '+(r.hi+1)+' of '+COURSES[r.c].holes.length+(r.dy!=null?' · daily challenge':r.car!=null?' · career round '+(r.car+1):r.opp?' · vs '+(r.on||r.opp.n):'')+(r.snap&&r.snap.h===r.hi&&r.snap.s?' · '+r.snap.s+' stroke'+(r.snap.s>1?'s':''):'');b.classList.remove('hide')}
 $('resBtn').onclick=resumeRound;showResume();
+
+let snapKey='';
+function saveSnap(){try{if(MPM||COURSE.prac||st!=='aim'||who!=='p'||finished||!$('intro').classList.contains('hide'))return;
+ const k=HI+'.'+strokes+'.'+Math.round(ball.x*10)+'.'+Math.round(ball.y*10);if(k===snapKey)return;
+ const r=JSON.parse(localStorage.getItem(RKEY));if(!r||r.hi!==HI)return;snapKey=k;
+ r.snap={h:HI,b:{x:ball.x,y:ball.y},s:strokes,u:used,g:goldMissed,C:(OPP&&C)?Object.assign({},C,{shot:null,trail:[],WIN:null}):null};r.t=Date.now();
+ localStorage.setItem(RKEY,JSON.stringify(r))}catch(e){}}
+/* daily challenge */
+const dayNum=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
+let dailySave={};try{dailySave=JSON.parse(localStorage.getItem('gag_daily'))||{}}catch(e){}
+const saveDaily=()=>{try{localStorage.setItem('gag_daily',JSON.stringify(dailySave))}catch(e){}};
+function dailyCourse(dn){const l=[];COURSES.forEach((c,i)=>{if(!c.prac)l.push(i)});return l[((dn*7919)%l.length+l.length)%l.length]}
+function showDaily(){const sm=$('dailySm');if(!sm)return;const dn=dayNum(),c=COURSES[dailyCourse(dn)];
+ let t='Today: '+c.name+' · same wind for everyone';if(dailySave.d===dn&&dailySave.best!=null)t='Today: '+c.name+' · your best '+dailySave.best;
+ if((dailySave.streak||0)>=2&&(dailySave.last===dn||dailySave.last===dn-1))t+=' · '+dailySave.streak+'-day streak';sm.textContent=t}
+function dailyDone(ts){const dn=DAILY;if(dailySave.d!==dn)dailySave.best=null;
+ if(dailySave.last!==dn){dailySave.streak=dailySave.last===dn-1?(dailySave.streak||0)+1:1;dailySave.last=dn}
+ dailySave.d=dn;if(dailySave.best==null||ts<dailySave.best)dailySave.best=ts;saveDaily();showDaily();
+ return '<div class="pbline">Daily challenge · '+COURSE.name+'<br>Best today: '+dailySave.best+(dailySave.streak>1?' · '+dailySave.streak+'-day streak':'')+'<br>Same course and wind for everyone today.</div>'}
+function dailyTxt(ts){return 'Golden Ace Golf Daily Challenge · '+COURSE.name+': I shot '+ts+' ('+totalVsPar()+')'+((dailySave.streak||0)>1?' · '+dailySave.streak+'-day streak':'')+'. Same course and wind for everyone today. Can you beat it?'}
+function mpTxt(ts){const d=vsTotals()[1]-vsTotals()[0];return d>0?'I beat '+OPPNAME+' online on Golden Ace Golf (I shot '+ts+'). Play me!':d<0?OPPNAME+' beat me online on Golden Ace Golf. Think you can do better?':'I tied '+OPPNAME+' online on Golden Ace Golf. Play me!'}
+$('dailyBtn').onclick=()=>{if(MPM)mpLeave();CAR=null;const dn=dayNum();setCourse(dailyCourse(dn));DAILY=dn;MPSEED=dn+1000;setOpp(null);$('intro').classList.add('hide');startHole(0);ui()};
+showDaily();
+/* home screen tip */
+try{if(/iP(hone|ad|od)/.test(navigator.userAgent)&&!navigator.standalone&&!localStorage.getItem('gag_a2hs')){$('a2hs').classList.remove('hide');$('a2x').onclick=e=>{e.preventDefault();$('a2hs').classList.add('hide');try{localStorage.setItem('gag_a2hs','1')}catch(x){}}}}catch(e){}
 /*RESUME:END*/
 /*MP:START*/
 const MP_URL=(new URLSearchParams(location.search).get('relay'))||'https://golden-ace-relay.onrender.com';
-let mpAcc=0,MPR=Math.random,MPM=false,MPHOST=false,MPSEED=1,MPCODE='',MPME='',MPES=null,MPQ=[],MPWAIT=false,MPPEER=false,MPCOURSE=0;
+let mpAcc=0,MPR=Math.random,MPM=false,MPHOST=false,MPSEED=1,MPCODE='',MPME='',MPES=null,MPQ=[],MPWAIT=false,MPPEER=false,MPCOURSE=0,MPSEQ=0,MPLOG=[],MPRQN=0,MPFLIP=false,MPRQ=false,MPPRQ=false;
+function mpWake(){try{fetch(MP_URL+'/',{mode:'no-cors',cache:'no-store'}).catch(()=>{})}catch(e){}}
+mpWake();
 function mpRng(){return seeded(MPSEED*31+(HI||0)*7+3)}
-function mpSend(m){if(!MPCODE)return;try{fetch(MP_URL+'/msg?r='+MPCODE+'&me='+MPME,{method:'POST',body:JSON.stringify(m)}).catch(()=>{})}catch(e){}}
-function mpOpen(code,host,cb){MPCODE=code;MPHOST=host;MPME=(host?'h':'g')+Math.random().toString(36).slice(2,7);
+function mpSend(m){if(!MPCODE)return;if(m.t==='shot'&&m.q==null){m.q=++MPSEQ;MPLOG.push(m)}try{fetch(MP_URL+'/msg?r='+MPCODE+'&me='+MPME,{method:'POST',body:JSON.stringify(m)}).catch(()=>{})}catch(e){}}
+function mpAttach(cb){
  if(MPES)try{MPES.close()}catch(e){}
- const es=MPES=new EventSource(MP_URL+'/events?r='+code+'&me='+MPME);
+ const es=MPES=new EventSource(MP_URL+'/events?r='+MPCODE+'&me='+MPME);let first=true;
  es.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}mpGot(m)};
- es.onerror=()=>{window.__mpErr='connection blocked or service asleep';if(MPM&&MPPEER===false)return;mpStatus('Connection lost. Reconnecting…')};
- es.onopen=()=>cb&&cb()}
+ es.onerror=()=>{window.__mpErr='connection blocked or service asleep';if(MPM)mpWait('Connection lost. Reconnecting…');if(es.readyState===2)setTimeout(()=>{if(MPES===es&&MPCODE)mpAttach()},2500)};
+ es.onopen=()=>{if(first){first=false;cb&&cb()}if(MPM){mpWaitHide();mpSend({t:'sync',got:MPRQN})}}}
+function mpOpen(code,host,cb){MPCODE=code;MPHOST=host;MPME=(host?'h':'g')+Math.random().toString(36).slice(2,7);mpAttach(cb)}
+function mpWait(t){let b=$('mpWait');if(!b){b=document.createElement('div');b.id='mpWait';b.style.cssText='position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top,0px) + 46px);z-index:60;background:#241f0c;border:1px solid #c9a33a;color:#f3e6b0;border-radius:10px;padding:8px 10px;font:600 13px Inter,sans-serif;text-align:center';b.innerHTML='<span id="mpWt"></span> <button id="mpLv" style="margin-left:8px;padding:3px 8px;font-size:12px">Leave</button>';document.body.appendChild(b);$('mpLv').onclick=()=>{mpLeave();mpWaitHide();$('end').classList.add('hide');$('intro').classList.remove('hide');showStep(1)}}b.style.display='block';$('mpWt').textContent=t}
+function mpWaitHide(){const b=$('mpWait');if(b)b.style.display='none'}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&MPCODE&&MPM)mpAttach()});
 function mpStatus(t){const b=$('mpMsg');if(b)b.textContent=t;if(MPM)toast(t,2200)}
 function mpGot(m){
  if(m.t==='peer'){const was=MPPEER;MPPEER=!!m.on;
   if(MPPEER&&!MPM&&MPHOST){MPSEED=1+Math.floor(Math.random()*99999);mpSend({t:'start',seed:MPSEED,course:MPCOURSE,name:MPNAME});mpBegin(MPCOURSE,'Friend')}
   if(MPPEER&&MPM&&!was)mpSend({t:'hi',name:MPNAME});
-  if(!MPPEER&&MPM&&was)toast('Your friend left the match.',3000);return}
- if(m.t==='start'){MPSEED=m.seed;mpBegin(m.course,String(m.name||'Friend').slice(0,12));return}
+  if(MPM&&MPPEER){mpWaitHide();mpSend({t:'sync',got:MPRQN})}
+  if(!MPPEER&&MPM&&was)mpWait('Your friend lost connection. Waiting for them…');return}
+ if(m.t==='start'){MPSEED=m.seed;MPFLIP=!!m.flip;mpBegin(m.course,String(m.name||'Friend').slice(0,12));return}
+ if(m.t==='rematch'){MPPRQ=true;if(!MPRQ)toast(OPPNAME+' wants a rematch.',3000);mpTryStart();return}
+ if(m.t==='sync'){MPLOG.filter(x=>x.q>m.got).forEach(x=>mpSend(x));return}
  if(m.t==='hi'){OPPNAME=String(m.name||'Friend').slice(0,12);return}
- if(m.t==='shot'){MPQ.push(m);mpPump();return}
+ if(m.t==='shot'){if(m.q!=null){if(m.q<=MPRQN)return;if(m.q>MPRQN+1){mpSend({t:'sync',got:MPRQN});return}MPRQN=m.q}MPQ.push(m);mpPump();return}
 }
 let MPNAME='Player';
-function mpBegin(ci,nm){MPM=true;MPNAME=MPNAME;$('mp').classList.add('hide');$('end').classList.add('hide');$('intro').classList.add('hide');
+function mpBegin(ci,nm){MPM=true;MPNAME=MPNAME;MPSEQ=0;MPLOG=[];MPRQN=0;MPRQ=false;MPPRQ=false;mpWaitHide();$('mp').classList.add('hide');$('end').classList.add('hide');$('intro').classList.add('hide');
  CAR=null;setCourse(ci);setOpp({n:'Friend',mu:0,sd:1,ga:0,gs:0,pe:0,ce:0,cf:1,pa:.5,pp:0,pw:0,ps:0});OPPNAME=nm||'Friend';MPQ.length=0;MPWAIT=false;startHole(0);ui()}
 function mpPump(){if(!MPM||!MPWAIT)return;
  const i=MPQ.findIndex(m=>m.hole===HI&&m.n===strokes+1);if(i<0)return;const m=MPQ.splice(i,1)[0];MPWAIT=false;
@@ -1431,18 +1474,23 @@ function mpPump(){if(!MPM||!MPWAIT)return;
  const a={ux:Math.cos(m.hd),uy:Math.sin(m.hd),p:m.p,err:0};
  if(m.fa!=null){a.fixAng=m.fa;a.fixCarry=m.fc}if(m.pa!=null){a.fixPutAng=m.pa;a.fixPutSp=m.ps}
  later(()=>{whack(m.p);hit(a)},declared?1800:900)}
-function mpLeave(){MPM=false;MPCODE='';MPPEER=false;if(MPES){try{MPES.close()}catch(e){}MPES=null}}
+function mpRematch(){MPRQ=true;$('next').textContent='Waiting for your friend…';mpSend({t:'rematch'});mpTryStart()}
+function mpTryStart(){if(MPRQ&&MPPRQ&&MPHOST){MPSEED=1+Math.floor(Math.random()*99999);MPFLIP=!MPFLIP;const ci=COURSES.indexOf(COURSE);mpSend({t:'start',seed:MPSEED,course:ci,name:MPNAME,flip:MPFLIP});mpBegin(ci,OPPNAME)}}
+$('mpLeaveEnd').onclick=()=>{mpLeave();mpWaitHide();$('end').classList.add('hide');$('intro').classList.remove('hide');showStep(1)};
+function mpLeave(){MPM=false;MPFLIP=false;MPRQ=false;MPPRQ=false;MPCODE='';MPPEER=false;if(MPES){try{MPES.close()}catch(e){}MPES=null}}
 function mpCode(){const A='ABCDEFGHJKMNPQRSTUVWXYZ';let c='';for(let i=0;i<4;i++)c+=A[Math.floor(Math.random()*A.length)];return c}
+function mpSavedName(){try{return localStorage.getItem('gag_name')||''}catch(e){return ''}}
 function mpShow(){const b=$('mpBody');$('mp').classList.remove('hide');
  if(MP_URL.includes('REPLACE-WITH')){b.innerHTML='<p class="m">Online matches are being built. Not switched on yet.</p>';return}
- b.innerHTML='<p class="m">Your name</p><input id="mpName" maxlength="12" style="width:100%;font-size:18px;padding:10px;text-align:center" value="'+MPNAME.replace(/[^\w ]/g,'')+'"><button id="mpMake" style="width:100%;margin-top:10px">Start a match</button><p class="m" style="margin:10px 0 4px">or join a friend</p><input id="mpJoin" maxlength="4" placeholder="CODE" style="width:100%;font-size:22px;padding:10px;text-align:center;text-transform:uppercase"><button id="mpGo" style="width:100%;margin-top:8px">Join</button><p id="mpMsg" class="m" style="margin-top:10px"></p>';
- const nm=()=>{MPNAME=($('mpName').value||'Player').trim().slice(0,12)||'Player'};
- $('mpMake').onclick=()=>{nm();const c=mpCode();MPCOURSE=+(window.__mpCourse||0);$('mpMsg').textContent='Connecting… this can take up to a minute the first time.';clearTimeout(window.__mpT);window.__mpT=setTimeout(()=>{if(!MPPEER&&$('mpMsg'))$('mpMsg').textContent='Still can\'t reach the online service. Error: '+(window.__mpErr||'no answer')},20000);mpOpen(c,true,()=>{clearTimeout(window.__mpT);const link=location.origin+location.pathname+'?join='+c;
+ b.innerHTML='<p class="m">Your name</p><input id="mpName" maxlength="12" placeholder="Your name" autocomplete="off" style="width:100%;font-size:18px;padding:10px;text-align:center" value="'+mpSavedName().replace(/[^\w ]/g,'')+'"><p class="m" style="margin:10px 0 4px">Course (you choose)</p><select id="mpCourse" style="width:100%;font-size:16px;padding:10px">'+COURSES.map((c,i)=>(!c.prac&&carUnlocked(i))?'<option value="'+i+'">'+c.name+'</option>':'').join('')+'</select><button id="mpMake" style="width:100%;margin-top:10px">Start a match</button><p class="m" style="margin:10px 0 4px">or join a friend</p><input id="mpJoin" maxlength="4" placeholder="CODE" style="width:100%;font-size:22px;padding:10px;text-align:center;text-transform:uppercase"><button id="mpGo" style="width:100%;margin-top:8px">Join</button><p id="mpMsg" class="m" style="margin-top:10px"></p>';
+ $('mpName').onfocus=function(){const t=this;setTimeout(()=>{try{t.select();t.setSelectionRange(0,99)}catch(e){}},0)};
+ const nm=()=>{MPNAME=($('mpName').value||'Player').trim().slice(0,12)||'Player';try{localStorage.setItem('gag_name',MPNAME==='Player'?'':MPNAME)}catch(e){}};
+ $('mpMake').onclick=()=>{nm();const c=mpCode();MPCOURSE=+($('mpCourse').value||0);$('mpMsg').textContent='Connecting… this can take up to a minute the first time.';clearTimeout(window.__mpT);window.__mpT=setTimeout(()=>{if(!MPPEER&&$('mpMsg'))$('mpMsg').textContent='Still can\'t reach the online service. Error: '+(window.__mpErr||'no answer')},20000);mpOpen(c,true,()=>{clearTimeout(window.__mpT);const link=location.origin+location.pathname+'?join='+c;
   b.innerHTML='<p class="m">Tell your friend this code</p><div style="font-size:54px;letter-spacing:8px;font-weight:700;margin:6px 0">'+c+'</div><p class="m">Waiting for them to join…</p><button id="mpShare" style="width:100%;margin-top:8px">Send by WhatsApp</button><p id="mpMsg" class="m"></p>';
   $('mpShare').onclick=()=>{window.open('https://wa.me/?text='+encodeURIComponent('Play me at Golden Ace Golf! Code: '+c+'  '+link),'_blank')}})};
  $('mpGo').onclick=()=>{nm();const c=($('mpJoin').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==4){$('mpMsg').textContent='Type the 4 letters.';return}
   $('mpMsg').textContent='Joining…';mpOpen(c,false,()=>{$('mpMsg').textContent='Joined. Waiting for the match to start…';mpSend({t:'hi',name:MPNAME})})}}
-$('mpBtn').onclick=()=>{MPCOURSE=0;mpShow()};
+$('mpBtn').onclick=()=>{MPCOURSE=0;mpWake();mpShow()};
 $('mpBack').onclick=()=>{mpLeave();$('mp').classList.add('hide')};
 {const j=new URLSearchParams(location.search).get('join');if(j&&/^[A-Za-z]{4}$/.test(j))setTimeout(()=>{mpShow();$('mpJoin').value=j.toUpperCase()},300)}
 /*MP:END*/
