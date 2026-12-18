@@ -3,6 +3,7 @@ const rooms=new Map();
 const H={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'content-type','Access-Control-Allow-Methods':'GET,POST,OPTIONS'};
 function room(c){if(!rooms.has(c))rooms.set(c,{clients:new Map(),t:Date.now()});return rooms.get(c)}
 setInterval(()=>{for(const[k,r]of rooms)if(!r.clients.size&&Date.now()-r.t>3600e3)rooms.delete(k)},600e3).unref();
+process.on('uncaughtException',e=>console.log('ERR',e));
 http.createServer((q,s)=>{
  const u=new URL(q.url,'http://x');
  if(q.method==='OPTIONS'){s.writeHead(204,H);return s.end()}
@@ -17,4 +18,4 @@ http.createServer((q,s)=>{
  if(u.pathname==='/msg'&&q.method==='POST'&&code&&me){let b='';q.on('data',d=>{b+=d;if(b.length>8000)q.destroy()});q.on('end',()=>{
   const r=rooms.get(code);if(r)for(const[id,c]of r.clients)if(id!==me)c.write('data:'+b+'\n\n');s.writeHead(204,H);s.end()});return}
  s.writeHead(200,{...H,'Content-Type':'text/plain'});s.end('Golden Ace Golf relay');
-}).listen(process.env.PORT||8787);
+}).listen(Number(process.env.PORT)||8787,'0.0.0.0',()=>console.log('relay listening'));
