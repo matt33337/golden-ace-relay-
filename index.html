@@ -231,7 +231,7 @@ table.sc .ace{color:var(--gold2);font-weight:700}
       <div id="dots" style="display:none"><i class="on"></i><i></i><i></i></div>
       <div id="nav" style="display:none"><button id="skip" class="ghost">Skip</button><button id="nxt">Next</button></div>
       <div id="startpart">
-      <div class="stp" id="st1"><button id="careerBtn" class="carbtn">🏆 Career<small>10 rounds · beat the World No. 1</small></button><button id="mpBtn" class="carbtn" style="margin-top:8px">👥 Play a friend<small>online · share a 4-letter code</small></button><p class="m" style="text-align:center;margin:0 0 4px">or play a single round</p><h2 class="sh">1. Choose your course</h2>
+      <div class="stp" id="st1"><button id="resBtn" class="carbtn hide" style="margin-bottom:8px">▶ Resume your round<small id="resSm"></small></button><button id="careerBtn" class="carbtn">🏆 Career<small>10 rounds · beat the World No. 1</small></button><button id="mpBtn" class="carbtn" style="margin-top:8px">👥 Play a friend<small>online · share a 4-letter code</small></button><p class="m" style="text-align:center;margin:0 0 4px">or play a single round</p><h2 class="sh">1. Choose your course</h2>
        <div id="courses"></div>
        <button id="s1n">Next</button></div>
       <div class="stp hide" id="st2"><h2 class="sh">2. How do you want to play?</h2>
@@ -642,7 +642,7 @@ let st,ball,prev,club,declared,used,goldMissed,strokes,shot,finished,heading,tra
 const GNAMES=['Tiger','Rory','Jordan','Scottie','Jon','Brooks','Phil','Collin','Xander','Viktor','Justin','Bryson','Patrick','Tommy','Hideki','Ludvig','Nelly','Lydia','Annika','Seve'];let OPPNAME='Rory';
 function pickName(){let n;do{n=GNAMES[Math.floor(Math.random()*GNAMES.length)]}while(n===OPPNAME);OPPNAME=n}
 let celebA=null,who='p',P={},C={},lastHonour='p',pend2=null,FAST=false,epoch=0;
-function startHole(i){if(OPP&&CAR==null&&!MPM&&(i===roundStart||!OPPNAME))pickName();popQ.length=0;who='p';epoch++;pend2=null;
+function startHole(i){setTimeout(()=>saveRound(HI),0);if(OPP&&CAR==null&&!MPM&&(i===roundStart||!OPPNAME))pickName();popQ.length=0;who='p';epoch++;pend2=null;
  loadHole(i);newWind();if(COURSE.prac){OPP=null;pracWindApply()}buildGround();buildMini();
  ball={x:TEE.x,y:TEE.y,h:0,vx:0,vy:0};prev={x:ball.x,y:ball.y};
  parts=[];pillar=0;celebT=-1;WIN=null;celebA=null;$('banner').classList.remove('go');
@@ -971,7 +971,7 @@ function settle(){
  st='aim';trail=[];aimAtPin();pickClub();ui();
 }
 function endHoleReal(score,title,sub,text,delay=1600){
- st='done';finished=true;scores[HI]=score;if(OPP&&cpu[HI]==null)cpuMsg[HI]=cpuPlay(HI);ui();
+ st='done';finished=true;scores[HI]=score;if(OPP&&cpu[HI]==null)cpuMsg[HI]=cpuPlay(HI);if(HI===HOLES.length-1)clearRound();else saveRound(HI+1);ui();
  setTimeout(()=>{
   $('endT').textContent=title;$('sub').textContent=sub;{const[y,c]=vsTotals();$('vs').style.display=OPP?'block':'none';if(OPP)$('vs').innerHTML='<b>'+OPPNAME+':</b> '+cpuMsg[HI]+'<br>Match: You '+sg(y)+' · '+OPPNAME+' '+sg(c)}$('big').textContent=score;$('endP').textContent=text;
   const last=HI===HOLES.length-1;
@@ -1385,6 +1385,21 @@ function loop(t){const dt=Math.min(.033,(t-last)/1000||0);last=t;
  camTarget();const k=Math.min(1,dt*(st==='flight'||st==='acedrop'?4:3));for(let i=0;i<3;i++){cam.e[i]+=(camT.e[i]-cam.e[i])*k;cam.c[i]+=(camT.c[i]-cam.c[i])*k}
  render(t);updateLabels();drawMini();requestAnimationFrame(loop)}
 
+/*RESUME:START*/
+const RKEY='gag_round';
+function clearRound(){try{localStorage.removeItem(RKEY)}catch(e){}}
+function saveRound(hi){try{if(MPM||COURSE.prac||hi==null||!$('intro').classList.contains('hide'))return;
+ localStorage.setItem(RKEY,JSON.stringify({v:1,t:Date.now(),c:COURSES.indexOf(COURSE),car:CAR,opp:OPP,on:OPPNAME,hi:hi,rs:roundStart,sc:scores.slice(0,hi),ace:aceLog.slice(0,hi),cpu:cpu.slice(0,hi),ca:cpuAce.slice(0,hi),cm:cpuMsg.slice(0,hi),pl:perfLost,lh:lastHonour}))}catch(e){}}
+function readRound(){try{const r=JSON.parse(localStorage.getItem(RKEY));if(!r||r.v!==1||Date.now()-r.t>7*864e5||!COURSES[r.c]||!(r.hi>=0))return null;return r}catch(e){return null}}
+function resumeRound(){const r=readRound();if(!r)return;
+ CAR=r.car;setCourse(r.c);setOpp(r.opp);OPPNAME=r.on||OPPNAME;
+ [[scores,r.sc],[aceLog,r.ace],[cpu,r.cpu],[cpuAce,r.ca],[cpuMsg,r.cm]].forEach(([a,b])=>{a.length=0;(b||[]).forEach((v,i)=>{a[i]=v})});
+ roundStart=r.rs||0;perfLost=!!r.pl;lastHonour=r.lh||'p';
+ $('end').classList.add('hide');$('intro').classList.add('hide');startHole(Math.min(r.hi,HOLES.length-1));ui()}
+function showResume(){const r=readRound(),b=$('resBtn');if(!b)return;if(!r){b.classList.add('hide');return}
+ $('resSm').textContent=COURSES[r.c].name+' · hole '+(r.hi+1)+' of '+COURSES[r.c].holes.length+(r.car!=null?' · career round '+(r.car+1):r.opp?' · vs '+(r.on||r.opp.n):'');b.classList.remove('hide')}
+$('resBtn').onclick=resumeRound;showResume();
+/*RESUME:END*/
 /*MP:START*/
 const MP_URL=(new URLSearchParams(location.search).get('relay'))||'https://golden-ace-relay.onrender.com';
 let mpAcc=0,MPR=Math.random,MPM=false,MPHOST=false,MPSEED=1,MPCODE='',MPME='',MPES=null,MPQ=[],MPWAIT=false,MPPEER=false,MPCOURSE=0;
